@@ -1,0 +1,85 @@
+name: Win Diag 3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bisect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Retarget generator
+        shell: bash
+        run: |
+          GEN="$(cmake --help 2>&1 | grep -oE 'Visual Studio [0-9]+ [0-9]{4}' | sort -V | tail -n 1)"
+          python - "$GEN" <<'PY'
+          import re, sys
+          gen = sys.argv[1]
+          p = 'frameworks/cmake-utils/scripts/set_env'
+          s = open(p, encoding='utf-8').read()
+          s, n = re.subn(r'(\(vs2022-x64\)\s*\n\s*export NG_CMAKE_GENERATOR=")[^"]+(")', lambda m: m.group(1)+gen+m.group(2), s)
+          open(p, 'w', encoding='utf-8', newline='\n').write(s)
+          print('patched', n)
+          PY
+
+      - name: What does the repo ship in cmake/Platform
+        shell: bash
+        run: |
+          echo "=== frameworks/cmake-utils/cmake/Platform ==="
+          ls -la frameworks/cmake-utils/cmake/Platform
+          echo "=== grep MSVC version checks in those files ==="
+          grep -rn "MSVC_VERSION\|CMAKE_GENERATOR\|Visual Studio" frameworks/cmake-utils/cmake/Platform 2>/dev/null | head -n 40 || true
+
+      - name: Bisect the libepoxy configure
+        shell: bash
+        run: |
+          set -uo pipefail
+          GEN="$(cmake --help 2>&1 | grep -oE 'Visual Studio [0-9]+ [0-9]{4}' | sort -V | tail -n 1)"
+          ROOT="$PWD"
+          SRCDIR="$ROOT/3rdparty/libepoxy"
+          try() {
+            local name="$1"; shift
+            local b="$ROOT/out/diag/$name"
+            rm -rf "$b"; mkdir -p "$b"
+            echo "################ VARIANT: $name"
+            echo "######## args: $*"
+            ( cd "$b" && cmake -G "$GEN" -A x64 "$@" "$SRCDIR" ) > "$b/configure.out" 2>&1
+            local rc=$?
+            echo "---- rc=$rc"
+            grep -E "The C compiler identification|No CMAKE_C_COMPILER|Configuring (done|incomplete)|Generating done" "$b/configure.out" | head -n 6
+            if [ $rc -ne 0 ]; then
+              echo "---- tail"
+              tail -n 12 "$b/configure.out"
+              if [ -f "$b/CMakeFiles/CMakeError.log" ]; then
+                echo "---- CMakeError.log (tail 40)"
+                tail -n 40 "$b/CMakeFiles/CMakeError.log"
+              fi
+              if [ -f "$b/CMakeFiles/CMakeConfigureLog.yaml" ]; then
+                echo "---- CMakeConfigureLog.yaml (grep)"
+                grep -nE "error|not found|failed|cl.exe|MSVC" "$b/CMakeFiles/CMakeConfigureLog.yaml" | head -n 30
+              fi
+            fi
+            echo
+          }
+          try v1_bare
+          try v2_sysver -DCMAKE_SYSTEM_VERSION=10.0
+          try v3_modpath "-DCMAKE_MODULE_PATH:PATH=$ROOT/frameworks/cmake-utils/cmake"
+          try v4_prefix "-DCMAKE_PREFIX_PATH:PATH=$ROOT/out/install/vs2022-x64"
+          try v5_sysver_modpath -DCMAKE_SYSTEM_VERSION=10.0 "-DCMAKE_MODULE_PATH:PATH=$ROOT/frameworks/cmake-utils/cmake"
+          try v6_like_repo -DCMAKE_SYSTEM_VERSION=10.0 "-DCMAKE_MODULE_PATH:PATH=$ROOT/frameworks/cmake-utils/cmake" "-DCMAKE_INSTALL_PREFIX:PATH=$ROOT/out/install/vs2022-x64" "-DPLATFORM=vs2022-x64" "-DPRODUCT_NAME=GFXBench" -DDISPLAY_PROTOCOL=WIN32
+
+      - name: Upload diag output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: win-diag3
+          path: out/diag
+          if-no-files-found: ignore
+          retention-days: 7
