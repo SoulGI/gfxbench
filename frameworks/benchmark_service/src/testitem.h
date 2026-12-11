@@ -28,7 +28,7 @@ public:
     std::string variantOf() const { return testInfo_.testName(); }
     std::string variantName() const { return variantPostfix(); }
     std::string groupId() const { return testInfo_.groupName(); }
-    std::string description() const { return testInfo_.testName() + "_desc"; }
+    std::string description() const { return testId() + "_desc"; }
     std::string baseId() const { return testInfo_.baseId(); }
     std::string apiPrefix() const { return testInfo_.apiPrefix(); }
     std::string iconPath() const { return imagePath_ + "/" + testId() + ".png"; }

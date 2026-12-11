@@ -106,7 +106,7 @@ std::string ResultItem::groupId() const
 
 std::string ResultItem::description() const
 {
-    return testInfo_.testName() + "_desc";
+    return testId() + "_desc";
 }
 
 
