@@ -121,6 +121,31 @@ jobs:
           "C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_PATH
           & C:\Qt\5.15.2\msvc2019_64\bin\qmake.exe -query QT_VERSION
 
+      # frameworks/cudaw includes cuda.h unconditionally; upstream CI installs the
+      # CUDA toolkit for the Windows jobs as well. If this step fails anyway, the
+      # build step below falls back to SKIP=cudaw and systeminfo simply compiles
+      # without CUDA support.
+      - name: Install CUDA toolkit (cudaw needs cuda.h)
+        id: cuda
+        continue-on-error: true
+        uses: Jimver/cuda-toolkit@v0.2.15
+        with:
+          cuda: '11.8.0'
+          sub-packages: '["cudart", "nvcc"]'
+          method: network
+
+      - name: Check CUDA headers
+        shell: bash
+        run: |
+          echo "CUDA_PATH=${CUDA_PATH:-<unset>}"
+          if [ -n "${CUDA_PATH:-}" ] && [ -f "${CUDA_PATH}/include/cuda.h" ]; then
+            echo "CUDA_HDR=yes" >> "$GITHUB_ENV"
+            echo "cuda.h found"
+          else
+            echo "CUDA_HDR=no" >> "$GITHUB_ENV"
+            echo "::warning::cuda.h not found - cudaw will be skipped"
+          fi
+
       - name: Show toolchain and disk
         shell: bash
         run: |
@@ -163,6 +188,10 @@ jobs:
           if [ "${APPLICATION_TYPE}" = "developer" ]; then
             # developer runner has no UI, it needs every test config next to the exe
             EXTRA="GFX_TESTS=all"
+          fi
+          if [ "${CUDA_HDR}" != "yes" ]; then
+            echo "::warning::no CUDA headers, skipping frameworks/cudaw"
+            export SKIP=cudaw
           fi
           LOG="$WORKSPACE/build-main.log"
           : > "$LOG"
