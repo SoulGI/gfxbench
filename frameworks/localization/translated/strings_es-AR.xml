@@ -10,7 +10,7 @@
   <string name="BatteryBrightness50">Forzar 50%</string>
   <string name="BatteryBrightness75">Forzar 75%</string>
   <string name="BatteryBrightnessDefault">Predeterminado</string>
-  <string name="BatteryNotPresent">Battery not present</string>
+  <string name="BatteryNotPresent">Batería no presente</string>
   <string name="BatteryCharging">Cargando</string>
   <string name="BatteryPageTitle">Diagrama de batería</string>
   <string name="ResultDetailPageTitle">Results Detail</string>
@@ -32,18 +32,18 @@
   <string name="ClearHistoryDialogBody">Esto borrará los datos de resultados. ¿Desea continuar?</string>
   <string name="ClearHistoryDialogTitle">Borrar historial</string>
   <string name="Close">Cerrar</string>
-  <string name="CloseConfirmDialogBody">Are you sure you want to close?</string>
-  <string name="CompareDataFailBody">Failed to load database.</string>
-  <string name="CompareDataFailTitle">Database error</string>
-  <string name="ConfirmDialogBody">Are you sure?</string>
+  <string name="CloseConfirmDialogBody">¿Está seguro de que desea cerrar?</string>
+  <string name="CompareDataFailBody">No se pudo cargar la base de datos.</string>
+  <string name="CompareDataFailTitle">Error de base de datos</string>
+  <string name="ConfirmDialogBody">¿Está seguro?</string>
   <string name="ConnectingToServer">Conectando con el servidor.</string>
   <string name="ContactUs">Contacto</string>
   <string name="CorporateCommercialTitle">Acerca de las licencias</string>
   <string name="CorporateFeatures">Funciones corporativas</string>
   <string name="CPU">CPU</string>
   <string name="Decline">Rechazar</string>
-  <string name="DeviceMayCrashDialogBody">Your device might not have enough memory to run this test. We recommend that you close all other applications and/or restart your device because it may crash due to low memory conditions otherwise.</string>
-  <string name="DeviceMayCrashDialogTitle">High memory consumption</string>
+  <string name="DeviceMayCrashDialogBody">Es posible que su dispositivo no tenga suficiente memoria para ejecutar esta prueba. Le recomendamos cerrar todas las demás aplicaciones o reiniciar el dispositivo, ya que de lo contrario podría bloquearse por falta de memoria.</string>
+  <string name="DeviceMayCrashDialogTitle">Consumo elevado de memoria</string>
   <string name="DownloadDatabaseEveryStartup">Descargar base de datos en cada inicio</string>
   <string name="Email">Correo electrónico</string>
   <string name="EMAIL_TAKEN">Está dirección de correo electrónico ya está en uso. Elija otra.</string>
@@ -91,7 +91,7 @@
   <string name="FeatureTouchscreenResistiveMultitouch">pantalla táctil resistiva con tecnología de gestos multitáctiles</string>
   <string name="FillTheForm">Rellene el siguiente formulario.</string>
   <string name="FindOutMore">Más información</string>
-  <string name="FocusLostBody">You have switched to another window, therefore benchmarking is cancelled. Please avoid multitasking during the benchmark is running.</string>
+  <string name="FocusLostBody">Ha cambiado a otra ventana, por lo que se cancela la prueba. Evite realizar varias tareas mientras la prueba está en ejecución.</string>
   <string name="FocusLostTitle">Focus lost</string>
   <string name="FollowUs">Síganos</string>
   <string name="ForceDisplayBrightness">Forzar brillo de pantalla.</string>
@@ -111,7 +111,7 @@
   <string name="InvalidCredentialsTitle">Login error</string>
   <string name="InvalidEmailDialogBody">La dirección indicada no es válida. Proporcione una válida e inténtelo de nuevo.</string>
   <string name="InvalidEmailDialogTitle">Error de dirección de correo electrónico</string>
-  <string name="IsLoading">%s is loading</string>
+  <string name="IsLoading">Cargando %s</string>
   <string name="LatestResults">Últimos resultados</string>
   <string name="LicenseDialogTitle">Licencia general</string>
   <string name="Lifetime">Duración</string>
@@ -126,7 +126,7 @@
   <string name="LoginForgotPassword">¿Olvidó su contraseña?</string>
   <string name="LoginTitle">Inicio de sesión</string>
   <string name="Logout">Cerrar sesión</string>
-  <string name="LOW_BATTERY">Battery charge was low during the test</string>
+  <string name="LOW_BATTERY">La carga de la batería fue baja durante la prueba</string>
   <string name="MISSING_PARAMETER">Escriba su nombre de inicio de sesión y contraseña.</string>
   <string name="MissingParametersDialogBody">Falta uno o varios datos obligatorios. Complételos e inténtelo de nuevo.</string>
   <string name="MissingParametersDialogTitle">Faltan parámetros</string>
@@ -147,7 +147,7 @@
   <string name="NotRegisteredSectionBody">GFXBench siempre almacena los resultados de cada ejecución de pruebas. Si quiere acceder a su historial de resultados de pruebas y navegar por él, cree una cuenta de usuario.</string>
   <string name="NotRegisteredSectionTitle">Información</string>
   <string name="NotSupported">No compatible</string>
-  <string name="NotEnoughMemory">Not enough memory</string>
+  <string name="NotEnoughMemory">Memoria insuficiente</string>
   <string name="Offscreen">Fuera de pantalla</string>
   <string name="OffscreenHeight">Alto fuera de pantalla</string>
   <string name="OffscreenWidth">Ancho fuera de pantalla</string>
@@ -164,9 +164,9 @@
   <string name="PrimaryScreenDialogBody">The program has detected that you are using external monitor(s). The Battery Test needs to run on the laptop's built-in monitor to be accurate. Please unplug the external monitors and try again.</string>
   <string name="PrimaryScreenDialogTitle">Screen detection</string>
   <string name="PrivacyDialogTitle">Terms of Use</string>
-  <string name="PrivacyNotAcceptedBodyWin">Please allow sending data to us, otherwise you will not be able to run any tests. You can allow this at the bottom of the Settings Page.</string>
-  <string name="PrivacyNotAcceptedBody">Please allow sending data to us, otherwise you will be only able to run this basic diagnostics test. You can allow this at the bottom of the Settings Page.</string>
-  <string name="PrivacyNotAcceptedTitle">Outgoing traffic</string>
+  <string name="PrivacyNotAcceptedBodyWin">Permita el envío de datos, de lo contrario no podrá ejecutar ninguna prueba. Puede permitirlo en la parte inferior de la página de ajustes.</string>
+  <string name="PrivacyNotAcceptedBody">Permita el envío de datos, de lo contrario solo podrá ejecutar esta prueba básica de diagnóstico. Puede permitirlo en la parte inferior de la página de ajustes.</string>
+  <string name="PrivacyNotAcceptedTitle">Tráfico saliente</string>
   <string name="Quit">Salir</string>
   <string name="ReadLicense">Leer CLUF</string>
   <string name="ReadPrivacy">Read Terms of Use</string>
@@ -192,7 +192,7 @@
   <string name="RememberMe">Recordarme</string>
   <string name="Requirement">Requisito mínimo de API:</string>
   <string name="ResetTutorials">Restablecer tutoriales</string>
-  <string name="RestartDialogBody">Thank you for allowing outgoing traffic. Now the program is going to restart.</string>
+  <string name="RestartDialogBody">Gracias por permitir el tráfico saliente. Ahora el programa se reiniciará.</string>
   <string name="RestartDialogTitle">Restart</string>
   <string name="ResultHistory">Historial de resultados</string>
   <string name="Results_BatteryEstimatedTime">Batería: tiempo estimado</string>
@@ -214,15 +214,15 @@
   <string name="SetBatteryBrightness">Brillo de prueba de batería</string>
   <string name="SetOffscrResolution">Resolución fuera de pantalla</string>
   <string name="SetOnscrResolution">Resolución personalizada</string>
-  <string name="ShowDesktop">Show desktop results on compare page</string>
+  <string name="ShowDesktop">Mostrar resultados de escritorio en la página de comparación</string>
   <string name="ShowFPSCounter">Mostrar FPS</string>
-  <string name="SnappedTestStartedDialogBody">To run the tests please resize the app to fullscreen.</string>
-  <string name="SnappedTestStartedDialogTitle">Can't run tests in snapped mode</string>
+  <string name="SnappedTestStartedDialogBody">Para ejecutar las pruebas, cambie el tamaño de la aplicación a pantalla completa.</string>
+  <string name="SnappedTestStartedDialogTitle">No se pueden ejecutar pruebas en modo acoplado</string>
   <string name="StabilityTestBody">Está a punto de seleccionar una prueba de batería. Esto anulará la selección de las demás pruebas.  Para esta prueba, asegúrese de que el dispositivo está completamente cargado y desconéctelo.  Tenga en cuenta que el dispositivo se puede sobrecalentar durante las pruebas.</string>
   <string name="StabilityTestTitle">Prueba de batería</string>
   <string name="Start">Iniciar</string>
   <string name="StartAll">Iniciar todo</string>
-  <string name="STATUS_ALLOW_OUT_TRAFFIC">Please allow outgoing traffic at the bottom of the Settings Page</string>
+  <string name="STATUS_ALLOW_OUT_TRAFFIC">Permita el tráfico saliente en la parte inferior de la página de ajustes</string>
   <string name="STATUS_BADCONTEXT">Versión contextual no compatible</string>
   <string name="STATUS_CANCELLED">Cancelado</string>
   <string name="STATUS_CANNOT_CREATE_TEST">No se puede crear prueba</string>
@@ -233,16 +233,16 @@
   <string name="STATUS_OK">Status: OK</string>
   <string name="STATUS_TEST_NOT_VALID">Prueba no válida</string>
   <string name="STATUS_UNKNOWNERR">Error desconocido</string>
-  <string name="StorageCheck">Determinig the storage for the huge datasets</string>
+  <string name="StorageCheck">Determinando el almacenamiento para los grandes conjuntos de datos</string>
   <string name="Supported">Compatible</string>
   <string name="SwitchStateOff">Des.</string>
   <string name="SwitchStateOn">Act.</string>
   <string name="ShowString">Show</string>
   <string name="HideString">Hide</string>
   <string name="MobilResultsString">Mobil results</string>
-  <string name="DesktopResultsString">Desktop results</string>
+  <string name="DesktopResultsString">Resultados de escritorio</string>
   <string name="PowerSaveWarningDialogTitle">Warning</string>
-  <string name="PowerSaveWarningDialogBody">Your phone is in power saving mode. For the best results turn it off.</string>
+  <string name="PowerSaveWarningDialogBody">Su teléfono está en modo de ahorro de energía. Para obtener mejores resultados, desactívelo.</string>
   <string name="SyncErrorDialogBody">Se produjo el siguiente error durante la sincronización: %s</string>
   <string name="SyncErrorDialogTitle">Error de sincronización</string>
   <string name="Synchronization">Synchronizing...</string>
@@ -258,12 +258,12 @@
   <string name="TabResults">Resultados</string>
   <string name="TabSettings">Ajustes</string>
   <string name="TestList">Lista de pruebas</string>
-  <string name="testListFile">gl_testlist_EN.tlst</string>  
+  <string name="testListFile">gl_testlist_EN.tlst</string>
   <string name="TestSelection">Selección de prueba</string>
   <string name="ThreeDAPI">API 3D</string>
   <string name="UnkownErrorDialogBody">Error inesperado durante el registro. Inténtelo de nuevo más tarde.</string>
   <string name="UnkownErrorDialogTitle">Error</string>
-  <string name="UploadingDeviceInfo">Uploading device information.</string>
+  <string name="UploadingDeviceInfo">Cargando información del dispositivo.</string>
   <string name="UploadResults">Cargar resultados</string>
   <string name="UpToDate">Up to date</string>
   <string name="User">Usuario</string>
@@ -279,7 +279,7 @@
   <string name="WarningUnregistered">Registre una cuenta.</string>
   <string name="Welcome">¡Bienvenido! Ha iniciado sesión como:</string>
   <string name="Width">Ancho</string>
-  <string name="WmiErrorBody">Enabling Windows Management Instrumentation is required to run this program.</string>
+  <string name="WmiErrorBody">Se requiere habilitar Windows Management Instrumentation para ejecutar este programa.</string>
   <string name="WmiErrorTitle">WMI Error</string>
   <string name="Yes">Sí</string>
   <string name="YourBestScore">Your Device's Best Score</string>
@@ -287,7 +287,7 @@
   <string name="AboutSectionBody">GFXBench es un banco de pruebas de gráficos 3D para probar el rendimiento de los gráficos del dispositivo y comparar los resultados con otros dispositivos en todas las plataformas populares. GFXBench está desarrollado por Kishonti Ltd. Si le interesa lo que hacemos, visite nuestro sitio web en kishonti.net.</string>
   <string name="CorporateCommercial"></string>
   <string name="FollowUsSectionBody">GFXBench es un banco de pruebas de gráficos 3D entre plataformas para medir el rendimiento de un dispositivo y compararlo con otros dispositivos.</string>
-  <string name="STATUS_VIEW_INFO_PAGE">Device is working correctly. View OpenGL details on InfoPage.</string>
+  <string name="STATUS_VIEW_INFO_PAGE">El dispositivo funciona correctamente. Consulte los detalles de OpenGL en la página de información.</string>
   
   
   <!-- System info -->
@@ -316,7 +316,7 @@
   <string name="gl_alu2">ALU 2</string>
   <string name="gl_alu2_off">1080p ALU 2 Fuera de pantalla</string>
   <string name="gl_trex_battery_desc">Esta prueba combinada mide la duración de la batería del dispositivo y estabilidad de FPS en una escena de juegos ejecutando la misma prueba de alto nivel 30 veces. Registra FPS y carga de batería durante la prueba y los resultados se muestran en un gráfico de batería. La prueba produce dos resultados, uno es la duración estimada de la batería en minutos mientras que el otro es el número de cuadros representados por la ejecución de pruebas más lenta. API mínima requerida: ES 2.0 / GL 3.0</string>
-  <string name="gl_diag_desc">Checks if your device works correctly with shader compile and rendering.</string>
+  <string name="gl_diag_desc">Comprueba si el dispositivo funciona correctamente con la compilación de sombreadores y la representación.</string>
   <string name="gl_driver">Transparencia de controlador</string>
   <string name="gl_driver_desc">Mide la transparencia de CPU del controlador de OpenGL representando un gran número de objetos simples uno por uno, cambiando el estado del dispositivo para cada elemento. La frecuencia de los cambios de estado refleja las aplicaciones del mundo real. Para ver cómo se desempeña el dispositivo en su resolución nativa, ejecute la prueba En pantalla. Para comparar los resultados con los de otros dispositivos, use la versión Fuera de pantalla que se ejecuta a 1080p en todos los dispositivos. API mínima requerida: ES 2.0 / GL 3.0</string>
   <string name="gl_driver_off">1080p Transparencia de controlador Fuera de pantalla</string>
@@ -402,7 +402,7 @@
   <string name="dx_alu2_desc"></string>
   <string name="dx_alu2_off">1080p ALU 2 Fuera de pantalla</string>
   <string name="dx_trex_battery_desc">Esta prueba combinada mide la duración de la batería del dispositivo y estabilidad de FPS en una escena de juegos ejecutando la misma prueba de alto nivel 30 veces. Registra FPS y carga de batería durante la prueba y los resultados se muestran en un gráfico de batería. La prueba produce dos resultados, uno es la duración estimada de la batería en minutos mientras que el otro es el número de cuadros representados por la ejecución de pruebas más lenta. API mínima requerida: DirectX 9.1</string>
-  <string name="dx_diag_desc">Checks if your device works correctly with shader compile and rendering.</string>
+  <string name="dx_diag_desc">Comprueba si el dispositivo funciona correctamente con la compilación de sombreadores y la representación.</string>
   <string name="dx_driver">Transparencia de controlador</string>
   <string name="dx_driver_desc">Mide la transparencia de CPU del controlador de DirectX representando un gran número de objetos simples uno por uno, cambiando el estado del dispositivo para cada elemento. La frecuencia de los cambios de estado refleja las aplicaciones del mundo real. Para ver cómo se desempeña el dispositivo en su resolución nativa, ejecute la prueba En pantalla. Para comparar los resultados con los de otros dispositivos, use la versión Fuera de pantalla que se ejecuta a 1080p en todos los dispositivos. API mínima requerida: DirectX 9.1</string>
   <string name="dx_driver_off">1080p Transparencia de controlador Fuera de pantalla</string>
@@ -419,7 +419,7 @@
   <string name="dx_fill2_off">1080p Fill 2 Offscreen</string>
   <string name="dx_manhattan">Manhattan</string>
   <string name="dx_manhattan31">Manhattan</string>
-  <string name="dx_manhattan31_desc">Modified Manhattan scene using compute shaders in ES 3.1 of the following effects: DoF, robot lightning effect, tile-based lighting.</string>
+  <string name="dx_manhattan31_desc">Escena de Manhattan modificada que usa sombreadores de cómputo en ES 3.1 de los siguientes efectos: DoF, efecto de rayo del robot, iluminación basada en mosaicos.</string>
   <string name="dx_manhattan31_off">1080p Manhattan Fuera de pantalla</string>
   <string name="dx_manhattan_desc">Nuestra primera prueba que usa el DirectX 10.0 de capacidades del dispositivo. La escena de la prueba es un entorno de noche urbana con muchas luces que iluminan el paisaje. Utiliza representación diferida y destino de representación múltiple (MRT) para instanciación de geometría (cuatro accesorios de colores como texturas), iluminación difusa y especular, y además presenta efectos complejos como mapa de sombras en profundidad, efecto de ocultamiento, efectos de posprocesamiento (florecimiento, profundidad de campo), consulta de oclusión y compartimientos de luz volumétricos y animados. Para ver cómo se desempeña el dispositivo en su resolución nativa, ejecute la prueba En pantalla. Para comparar los resultados con los de otros dispositivos, use la versión Fuera de pantalla que se ejecuta a 1080p en todos los dispositivos.  API mínima requerida: DirectX 10.0</string>
   <string name="dx_manhattan_off">1080p Manhattan Fuera de pantalla</string>
@@ -759,7 +759,7 @@ Si no autoriza el envío de información o de resultados de pruebas, solo podrá
   <string name="cuda">Cuda</string>
   <string name="cuda_compute">Cálculo con Cuda</string>
   <string name="DatabaseErrorBody">Error al acceder a la base de datos: %s</string>
-  <string name="DatabaseErrorTitle">Database error</string>
+  <string name="DatabaseErrorTitle">Error de base de datos</string>
   <string name="Default">Predeterminado</string>
   <string name="DeleteUserDialogBody">Esto borrará su cuenta registrada de GFXBench. ¿Desea continuar?</string>
   <string name="DeleteUserDialogTitle">Eliminar mi cuenta de usuario</string>
