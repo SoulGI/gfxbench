@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="AboutSectionTitle">关于</string>
   <string name="Accept">接受</string>
@@ -10,7 +10,7 @@
   <string name="BatteryBrightness50">强制 50%</string>
   <string name="BatteryBrightness75">强制 75%</string>
   <string name="BatteryBrightnessDefault">默认</string>
-  <string name="BatteryNotPresent">Battery not present</string>
+  <string name="BatteryNotPresent">未检测到电池</string>
   <string name="BatteryCharging">充电</string>
   <string name="BatteryPageTitle">电池图</string>
   <string name="ResultDetailPageTitle">Results Detail</string>
@@ -32,17 +32,17 @@
   <string name="ClearHistoryDialogBody">这将清除所有结果数据。您确定吗？</string>
   <string name="ClearHistoryDialogTitle">清除历史记录</string>
   <string name="Close">关闭</string>
-  <string name="CloseConfirmDialogBody">Are you sure you want to close?</string>
-  <string name="CompareDataFailBody">Failed to load database.</string>
-  <string name="CompareDataFailTitle">Database error</string>
-  <string name="ConfirmDialogBody">Are you sure?</string>
+  <string name="CloseConfirmDialogBody">您确定要关闭吗？</string>
+  <string name="CompareDataFailBody">无法加载数据库。</string>
+  <string name="CompareDataFailTitle">数据库错误</string>
+  <string name="ConfirmDialogBody">您确定吗？</string>
   <string name="ConnectingToServer">正在连接服务器。</string>
   <string name="ContactUs">联系我们</string>
   <string name="CorporateCommercialTitle">关于许可</string>
   <string name="CorporateFeatures">企业特色</string>
   <string name="Decline">拒绝</string>
-  <string name="DeviceMayCrashDialogBody">Your device might not have enough memory to run this test. We recommend that you close all other applications and/or restart your device because it may crash due to low memory conditions otherwise.</string>
-  <string name="DeviceMayCrashDialogTitle">High memory consumption</string>
+  <string name="DeviceMayCrashDialogBody">您的设备可能没有足够的内存来运行此测试。我们建议您关闭所有其他应用程序和/或重启设备，否则可能会因内存不足而崩溃。</string>
+  <string name="DeviceMayCrashDialogTitle">内存占用过高</string>
   <string name="DownloadDatabaseEveryStartup">每次启动时下载数据库</string>
   <string name="Email">电子邮件</string>
   <string name="EMAIL_TAKEN">此电子邮件地址已被使用。请选择其他电子邮件地址。</string>
@@ -90,7 +90,7 @@
   <string name="FeatureTouchscreenResistiveMultitouch">电阻式触摸屏，支持多点触控手势</string>
   <string name="FillTheForm">请填写下方表单。</string>
   <string name="FindOutMore">了解更多</string>
-  <string name="FocusLostBody">You have switched to another window, therefore benchmarking is cancelled. Please avoid multitasking during the benchmark is running.</string>
+  <string name="FocusLostBody">您已切换到其他窗口，因此基准测试已取消。在基准测试运行期间，请避免同时进行多任务操作。</string>
   <string name="FocusLostTitle">Focus lost</string>
   <string name="FollowUs">关注我们</string>
   <string name="ForceDisplayBrightness">强制显示亮度。</string>
@@ -109,7 +109,7 @@
   <string name="InvalidCredentialsTitle">Login error</string>
   <string name="InvalidEmailDialogBody">提供的电子邮件地址无效。请提供一个有效的电子邮件地址并重试。</string>
   <string name="InvalidEmailDialogTitle">电子邮件地址错误</string>
-  <string name="IsLoading">%s is loading</string>
+  <string name="IsLoading">%s 正在加载</string>
   <string name="LatestResults">最新结果</string>
   <string name="LicenseDialogTitle">一般许可证</string>
   <string name="Lifetime">寿命</string>
@@ -124,7 +124,7 @@
   <string name="LoginForgotPassword">忘记密码？</string>
   <string name="LoginTitle">登录</string>
   <string name="Logout">注销</string>
-  <string name="LOW_BATTERY">Battery charge was low during the test</string>
+  <string name="LOW_BATTERY">测试期间电池电量过低</string>
   <string name="MISSING_PARAMETER">请输入您的登录名和密码。</string>
   <string name="MissingParametersDialogBody">缺少一条或多条必要的信息。请填写这些信息并重试。</string>
   <string name="MissingParametersDialogTitle">缺少参数</string>
@@ -134,7 +134,7 @@
   <string name="NETWORK_ERROR">网络错误。请稍后再试。</string>
   <string name="Never_run">Not started</string>
   <string name="No">否</string>
-  <string name="NoFreeSpaceDialogBody">The minimum required free space on SDCard: %1$s MB</string>
+  <string name="NoFreeSpaceDialogBody">SDCard 上所需的最小可用空间：%1$s MB</string>
   <string name="NoFreeSpaceDialogTitle">Error</string>
   <string name="NoInternetDialogBody">未找到 Internet 连接。请连接网络并重试。</string>
   <string name="NoInternetDialogTitle">未找到 Internet</string>
@@ -145,7 +145,7 @@
   <string name="NotRegisteredSectionBody">GFXBench 始终存储每个测试运行的结果。如果您希望访问和浏览您的其他结果历史，请创建一个用户帐户！</string>
   <string name="NotRegisteredSectionTitle">信息</string>
   <string name="NotSupported">不支持</string>
-  <string name="NotEnoughMemory">Not enough memory</string>
+  <string name="NotEnoughMemory">内存不足</string>
   <string name="Offscreen">离屏</string>
   <string name="OffscreenHeight">离屏高度</string>
   <string name="OffscreenWidth">离屏宽度</string>
@@ -163,9 +163,9 @@
   <string name="PrimaryScreenDialogBody">The program has detected that you are using external monitor(s). The Battery Test needs to run on the laptop's built-in monitor to be accurate. Please unplug the external monitors and try again.</string>
   <string name="PrimaryScreenDialogTitle">Screen detection</string>
   <string name="PrivacyDialogTitle">Terms of Use</string>
-  <string name="PrivacyNotAcceptedBodyWin">Please allow sending data to us, otherwise you will not be able to run any tests. You can allow this at the bottom of the Settings Page.</string>
-  <string name="PrivacyNotAcceptedBody">Please allow sending data to us, otherwise you will be only able to run this basic diagnostics test. You can allow this at the bottom of the Settings Page.</string>
-  <string name="PrivacyNotAcceptedTitle">Outgoing traffic</string>
+  <string name="PrivacyNotAcceptedBodyWin">请允许向我们发送数据，否则您将无法运行任何测试。您可以在设置页面底部允许此操作。</string>
+  <string name="PrivacyNotAcceptedBody">请允许向我们发送数据，否则您将只能运行此基本诊断测试。您可以在设置页面底部允许此操作。</string>
+  <string name="PrivacyNotAcceptedTitle">传出流量</string>
   <string name="Quit">退出</string>
   <string name="ReadLicense">阅读 EULA</string>
   <string name="ReadPrivacy">Read Terms of Use</string>
@@ -191,7 +191,7 @@
   <string name="RememberMe">记住我</string>
   <string name="Requirement">API 最低要求：</string>
   <string name="ResetTutorials">重置教程</string>
-  <string name="RestartDialogBody">Thank you for allowing outgoing traffic. Now the program is going to restart.</string>
+  <string name="RestartDialogBody">感谢您允许传出流量。现在程序将重新启动。</string>
   <string name="RestartDialogTitle">Restart</string>
   <string name="ResultHistory">结果历史</string>
   <string name="Results_BatteryEstimatedTime">电池 - 预计时间</string>
@@ -213,15 +213,15 @@
   <string name="SetBatteryBrightness">电池测试亮度</string>
   <string name="SetOffscrResolution">离屏分辨率</string>
   <string name="SetOnscrResolution">自定义分辨率</string>
-  <string name="ShowDesktop">Show desktop results on compare page</string>
+  <string name="ShowDesktop">在对比页面上显示桌面端结果</string>
   <string name="ShowFPSCounter">显示 FPS</string>
-  <string name="SnappedTestStartedDialogBody">To run the tests please resize the app to fullscreen.</string>
-  <string name="SnappedTestStartedDialogTitle">Can't run tests in snapped mode</string>
+  <string name="SnappedTestStartedDialogBody">要运行测试，请将应用调整为全屏。</string>
+  <string name="SnappedTestStartedDialogTitle">无法在贴靠模式下运行测试</string>
   <string name="StabilityTestBody">您将选择电池测试。这将取消选择所有其他测试。对于该测试，请确保您的设备已充满电且已拔下电源插头。请注意，您的设备在测试过程中可能会出现过热。</string>
   <string name="StabilityTestTitle">电池测试</string>
   <string name="Start">开始</string>
   <string name="StartAll">全部开始</string>
-  <string name="STATUS_ALLOW_OUT_TRAFFIC">Please allow outgoing traffic at the bottom of the Settings Page</string>
+  <string name="STATUS_ALLOW_OUT_TRAFFIC">请在设置页面底部允许传出流量</string>
   <string name="STATUS_BADCONTEXT">不受支持的上下文版本</string>
   <string name="STATUS_CANCELLED">已取消</string>
   <string name="STATUS_CANNOT_CREATE_TEST">无法创建测试</string>
@@ -232,16 +232,16 @@
   <string name="STATUS_OK">Status: OK</string>
   <string name="STATUS_TEST_NOT_VALID">测试无效</string>
   <string name="STATUS_UNKNOWNERR">未知错误</string>
-  <string name="StorageCheck">Determinig the storage for the huge datasets</string>
+  <string name="StorageCheck">正在确定大型数据集的存储位置</string>
   <string name="Supported">支持</string>
   <string name="SwitchStateOff">关</string>
   <string name="SwitchStateOn">开</string>
   <string name="ShowString">Show</string>
   <string name="HideString">Hide</string>
   <string name="MobilResultsString">Mobil results</string>
-  <string name="DesktopResultsString">Desktop results</string>
+  <string name="DesktopResultsString">桌面端结果</string>
   <string name="PowerSaveWarningDialogTitle">Warning</string>
-  <string name="PowerSaveWarningDialogBody">Your phone is in power saving mode. For the best results turn it off.</string>  
+  <string name="PowerSaveWarningDialogBody">您的手机处于省电模式。为获得最佳结果，请将其关闭。</string>
   <string name="SyncErrorDialogBody">同步时发生以下错误：%s</string>
   <string name="SyncErrorDialogTitle">同步错误</string>
   <string name="Synchronization">Synchronizing...</string>
@@ -257,12 +257,12 @@
   <string name="TabResults">结果</string>
   <string name="TabSettings">设置</string>
   <string name="TestList">测试列表</string>
-  <string name="testListFile">gl_testlist_EN.tlst</string>  
+  <string name="testListFile">gl_testlist_EN.tlst</string>
   <string name="TestSelection">测试选择</string>
   <string name="ThreeDAPI">3D API</string>
   <string name="UnkownErrorDialogBody">注册期间出现意外错误。请稍后再试。</string>
   <string name="UnkownErrorDialogTitle">错误</string>
-  <string name="UploadingDeviceInfo">Uploading device information.</string>
+  <string name="UploadingDeviceInfo">正在上传设备信息。</string>
   <string name="UploadResults">上传结果</string>
   <string name="UpToDate">Up to date</string>
   <string name="User">用户</string>
@@ -278,7 +278,7 @@
   <string name="WarningUnregistered">请注册一个帐号。</string>
   <string name="Welcome">欢迎！您现在已登录为：</string>
   <string name="Width">宽度</string>
-  <string name="WmiErrorBody">Enabling Windows Management Instrumentation is required to run this program.</string>
+  <string name="WmiErrorBody">运行此程序需要启用 Windows Management Instrumentation。</string>
   <string name="WmiErrorTitle">WMI Error</string>
   <string name="Yes">是</string>
   <string name="YourBestScore">Your Device's Best Score</string>
@@ -286,7 +286,7 @@
   <string name="AboutSectionBody">GFXBench 是一款 3D 图形基准测试软件，用于测试您的设备的图形性能并将结果与所有主流平台上的其他设备进行比较。GFXBench 由 Kishonti Ltd 开发。如果您对我们的业务范围感兴趣，请访问我们的网站 kishonti.net！</string>
   <string name="CorporateCommercial"></string>
   <string name="FollowUsSectionBody">GFXBench 是一款跨平台 3D 图形基准测试软件，可测试您的设备性能并将结果与其他设备进行比较。</string>
-  <string name="STATUS_VIEW_INFO_PAGE">Device is working correctly. View OpenGL details on InfoPage.</string>
+  <string name="STATUS_VIEW_INFO_PAGE">设备工作正常。请在 InfoPage 上查看 OpenGL 详细信息。</string>
   
   
   
@@ -316,7 +316,7 @@
   <string name="gl_alu2">算术逻辑单元 2</string>
   <string name="gl_alu2_off">1080p 算术逻辑单元 2 离屏</string>
   <string name="gl_trex_battery_desc">这项综合测试通过运行相同的高水平测试 30 次，来测量您的设备在游戏场景中的电池寿命和 FPS 稳定性。它会在测试过程中记录 FPS 和电池充电情况，结果显示在电池图形中。该测试产生两个得分，一个是以分钟为单位的预计电池寿命，而另一个是由最慢的测试运行所渲染的帧数。API 最低要求：ES 2.0 / GL 3.0</string>
-  <string name="gl_diag_desc">Checks if your device works correctly with shader compile and rendering.</string>
+  <string name="gl_diag_desc">检查您的设备在着色器编译和渲染方面是否正常工作。</string>
   <string name="gl_driver">驱动程序开销</string>
   <string name="gl_driver_desc">通过逐个渲染大量简单对象、更改每个项目的设备状态，来测量 OpenGL 驱动程序的 CPU 开销。状态更改的频率反映了现实世界中的应用。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：ES 2.0 / GL 3.0</string>
   <string name="gl_driver_off_desc">通过逐个渲染大量简单对象、更改每个项目的设备状态，来测量 OpenGL 驱动程序的 CPU 开销。状态更改的频率反映了现实世界中的应用。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：ES 2.0 / GL 3.0</string>
@@ -402,7 +402,7 @@
   <string name="dx_alu2_desc"></string>
   <string name="dx_alu2_off">1080p ALU 2 Offscreen</string>
   <string name="dx_trex_battery_desc">这项综合测试通过运行相同的高水平测试 30 次，来测量您的设备在游戏场景中的电池寿命和 FPS 稳定性。它会在测试过程中记录 FPS 和电池充电情况，结果显示在电池图形中。该测试产生两个得分，一个是以分钟为单位的预计电池寿命，而另一个是由最慢的测试运行所渲染的帧数。API 最低要求：DirectX 9.1</string>
-  <string name="dx_diag_desc">Checks if your device works correctly with shader compile and rendering.</string>
+  <string name="dx_diag_desc">检查您的设备在着色器编译和渲染方面是否正常工作。</string>
   <string name="dx_driver">驱动程序开销</string>
   <string name="dx_driver_desc">通过逐个渲染大量简单对象、更改每个项目的设备状态，来测量 DirectX 驱动程序的 CPU 开销。状态更改的频率反映了现实世界中的应用。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：DirectX 9.1</string>
   <string name="dx_driver_off_desc">通过逐个渲染大量简单对象、更改每个项目的设备状态，来测量 DirectX 驱动程序的 CPU 开销。状态更改的频率反映了现实世界中的应用。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：DirectX 9.1</string>
@@ -419,7 +419,7 @@
   <string name="dx_fill2_off">1080p Fill 2 Offscreen</string>
   <string name="dx_manhattan">曼哈顿</string>
   <string name="dx_manhattan31">曼哈顿 ES 3.1</string>
-  <string name="dx_manhattan31_desc">Modified Manhattan scene using compute shaders in ES 3.1 of the following effects: DoF, robot lightning effect, tile-based lighting.</string>
+  <string name="dx_manhattan31_desc">使用 ES 3.1 计算着色器修改的曼哈顿场景，包含以下效果：景深、机器人闪电效果、基于瓦片的光照。</string>
   <string name="dx_manhattan31_off">1080p 曼哈顿 ES 3.1 离屏</string>
   <string name="dx_manhattan_desc">基于 DirectX 10.0 的霸王龙测试包括具有动画纹理和后处理效果的高清晰度的纹理、材料、复杂几何形状、颗粒：动态模糊。图形管道还具有以下效果，例如：平面反射、镜面高光、软阴影。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：DirectX 10.0</string>
   <string name="dx_manhattan_off_desc">基于 DirectX 10.0 的霸王龙测试包括具有动画纹理和后处理效果的高清晰度的纹理、材料、复杂几何形状、颗粒：动态模糊。图形管道还具有以下效果，例如：平面反射、镜面高光、软阴影。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 1080p 分辨率下的性能表现）。API 最低要求：DirectX 10.0</string>
@@ -906,7 +906,7 @@ attribution, please contact opensource@kishonti.net.
   <string name="cuda">Cuda</string>
   <string name="cuda_compute">Cuda 计算</string>
   <string name="DatabaseErrorBody">访问数据库时出错：%s</string>
-  <string name="DatabaseErrorTitle">Database error</string>
+  <string name="DatabaseErrorTitle">数据库错误</string>
   <string name="Default">默认</string>
   <string name="DeleteUserDialogBody">这将清除您已注册的 GFXBench 账户。您确定吗？</string>
   <string name="DeleteUserDialogTitle">删除我的用户账户</string>
