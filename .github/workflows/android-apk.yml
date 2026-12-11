@@ -14,14 +14,9 @@ on:
         required: true
         default: 'android-arm64-v8a'
         type: string
-      bundle_data:
-        description: 'Bundle the benchmark test data into the APK (true = self contained but ~1GB+ APK)'
-        required: true
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
+      # Retained for symmetry with the Windows workflow: data bundling is not
+      # optional here. Without tfw-pkg/data inside the APK not a single test can
+      # run, so BUNDLE_DATA is pinned to true below instead of being an input.
 
 permissions:
   contents: read
@@ -45,7 +40,7 @@ jobs:
     timeout-minutes: 355
     env:
       PLATFORMS: ${{ inputs.abis }}
-      BUNDLE_DATA: ${{ inputs.bundle_data }}
+      BUNDLE_DATA: 'true'
 
     steps:
       - name: Checkout source
