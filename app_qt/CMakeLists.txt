@@ -245,7 +245,8 @@ endif()
 
 
 if(MSVC)
-    target_link_libraries(${PROJECT_NAME} "advapi32.lib;gdi32.lib;shell32.lib")
+    # /DELAYLOAD:vulkan-1.dll and friends need the delay-load helper
+    target_link_libraries(${PROJECT_NAME} "advapi32.lib;gdi32.lib;shell32.lib" delayimp)
 endif()
 
 foreach(module ${TESTFW_MODULES})
