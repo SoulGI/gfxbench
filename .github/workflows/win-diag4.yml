@@ -57,11 +57,12 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          export WORKSPACE="$PWD"
           PLATFORM=vs2022-x64 CONFIG=Release ./scripts/build-3rdparty.sh > "$WORKSPACE/repro.log" 2>&1
           echo "build-3rdparty exit code: $?"
           tail -n 40 repro.log || true
           echo "=== configure log location check ==="
-          find out/build -name 'CMakeConfigureLog.yaml' | head -n 5 || true
+          find out/build -name 'CMakeConfigureLog.yaml' -o -name 'CMakeError.log' -o -name 'CMakeOutput.log' | head -n 10 || true
 
       - name: Show the CMake configure log
         if: always()
@@ -84,5 +85,6 @@ jobs:
           path: |
             repro.log
             out/build/vs2022-x64/libepoxy/CMakeFiles/CMakeConfigureLog.yaml
+            out/build/vs2022-x64/libepoxy/CMakeFiles/*.log
           if-no-files-found: ignore
           retention-days: 7
