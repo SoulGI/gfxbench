@@ -52,6 +52,7 @@ env:
   PRODUCT_VERSION: 5.1.5
   APPLICATION_TYPE: ${{ inputs.flavor }}
   BUNDLE_DATA: ${{ inputs.bundle_data }}
+  CMAKE_BUILD_PARALLEL_LEVEL: '8'
 
 jobs:
   build-windows:
@@ -66,10 +67,37 @@ jobs:
           fetch-depth: 1
           submodules: false
 
-      - name: Set up MSVC 2022 toolchain (cl.exe, dumpbin.exe, MSBuild)
+      - name: Set up MSVC toolchain (cl.exe, dumpbin.exe, MSBuild)
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: amd64
+
+      # windows-latest now ships Visual Studio 18 (2026) and no longer has VS 17
+      # (VS 2022), so the hardcoded "Visual Studio 17" generator in
+      # frameworks/cmake-utils/scripts/set_env cannot be resolved by CMake.
+      # Retarget that one line to the newest VS generator this CMake knows about.
+      - name: Retarget CMake generator to the installed Visual Studio
+        shell: bash
+        run: |
+          set -euo pipefail
+          GEN="$(cmake --help 2>&1 | grep -oE 'Visual Studio [0-9]+ [0-9]{4}' | sort -V | tail -n 1)"
+          echo "Detected newest CMake VS generator: ${GEN}"
+          python - "${GEN}" <<'PY'
+          import re
+          import sys
+          gen = sys.argv[1]
+          path = 'frameworks/cmake-utils/scripts/set_env'
+          with open(path, encoding='utf-8', errors='replace') as fp:
+              src = fp.read()
+          new, n = re.subn(r'(\(vs2022-x64\)\s*\n\s*export NG_CMAKE_GENERATOR=")[^"]+(")',
+                           lambda m: m.group(1) + gen + m.group(2), src)
+          if n != 1:
+              sys.exit(f'expected exactly 1 vs2022-x64 generator entry, patched {n}')
+          with open(path, 'w', encoding='utf-8', newline='\n') as fp:
+              fp.write(new)
+          print('set_env retargeted to:', gen)
+          PY
+          grep -n -A1 '(vs2022-x64)' frameworks/cmake-utils/scripts/set_env | head -n 4
 
       - name: Install Qt 5.15.2 (msvc2019_64)
         if: ${{ inputs.flavor == 'gui' }}
