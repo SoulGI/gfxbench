@@ -155,6 +155,11 @@ endif()
 
 add_library(gfxb_5 ${SOURCES})
 
+if(MSVC)
+    # /DELAYLOAD:vulkan-1.dll and friends need the delay-load helper
+    target_link_libraries(gfxb_5 delayimp)
+endif()
+
 if(NOT WIN32)
     target_compile_options(gfxb_5 PRIVATE -Wno-deprecated-declarations)
 endif()
