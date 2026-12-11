@@ -183,6 +183,31 @@ jobs:
           fi
           echo "Build finished"
 
+      # Reports which tests / APIs really made it into the build. The test list is
+      # embedded into the binary by frameworks/benchmark_service/CMakeLists.txt from
+      # $TFW_PACKAGE_DIR/testlist*.json, and several sub-projects write a file with
+      # that same name, so this step makes the effective content visible.
+      - name: Inspect tests and APIs in the build
+        shell: bash
+        run: |
+          set -uo pipefail
+          echo "--- testlists left in tfw-pkg ---"
+          ls -la tfw-pkg/testlist*.json tfw-pkg/benchmark_tests.json 2>/dev/null || true
+          for f in tfw-pkg/testlist*.json; do
+            [ -f "$f" ] || continue
+            echo "  API breakdown of $f :"
+            grep -o '"test_name"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" \
+              | sed 's/.*"\([^"]*\)"$/\1/' | cut -d_ -f1 | sort | uniq -c | sed 's/^/      /'
+          done
+          echo "--- config folder coverage ---"
+          ls out/install/vs2022-x64/config 2>/dev/null | cut -d_ -f1 | sort | uniq -c || true
+          echo "--- top level of the install tree ---"
+          ls out/install/vs2022-x64 2>/dev/null || true
+          echo "--- API ids embedded in the built exe ---"
+          EXE=out/install/vs2022-x64/bin/gfxbench.exe
+          for m in gl_5_high dx_5_high dx12_5_high vulkan_5_high gl_4 dx_4 metal_4; do
+            if grep -aq "$m" "$EXE" 2>/dev/null; then echo "  $m : present"; else echo "  $m : ABSENT"; fi
+          done
       - name: Verify package
         shell: bash
         run: |
