@@ -1,41 +1,27 @@
 name: Windows Build
 
-# Builds GFXBench 5.1.5 for Windows (MSVC 2022) and publishes a ZIP that already
-# contains the benchmark test data (BUNDLE_DATA=true -> tfw-pkg/data).
+# Builds GFXBench 5.1.5 for Windows (MSVC) with the benchmark test data bundled
+# into the package, using the upstream packaging path: ARCHIVE_ROOT is set, so
+# scripts/build.sh runs the "package" target (CPack -> official ZIP layout) and
+# app_qt installs it. Nothing is repacked by this workflow.
 #
-# Layout of the produced ZIP (same as the official CPack/NSIS install tree):
-#   bin/gfxbench.exe        (+ Qt5*.dll, plugins/, vc runtime)
-#   config/                 (testlist_corporate.json + config json)
-#   data/gfx/scene5_normal  (~33 MB)
-#   data/gfx/scene5_high    (~944 MB)
-#   images/, plugins/
+# Result: gfxbench-vs2022-x64-qt-5.1.5+corporate.zip
+#   bin/gfxbench.exe  (+ Qt5 DLLs, platforms/, imageformats/, VC runtime)
+#   config/  data/  images/  plugins/
 #
-# flavour=gui       -> Qt GUI app (needs Qt 5.15.2 msvc2019_64, installed via aqt)
-# flavour=developer -> plain testfw_app.exe (no Qt at all)
+# The bundling switch is fixed to true on purpose: without data the app cannot
+# run a single test, which defeats the point of publishing the artifact.
 #
-# NOTE: the Windows environment already contains PLATFORM=x64 (set by the MSVC
-# developer prompt), so the real target platform lives in TARGET_PLATFORM and is
-# exported explicitly on every build command line.
+# Environment notes (runner has Visual Studio 18, not VS 2022):
+#   * the CMake generator for the vs2022-x64 platform is switched to Ninja;
+#   * CMAKE_POLICY_VERSION_MINIMUM is seeded for old vendored third-parties;
+#   * WORKSPACE is passed as a forward-slash path (MSYS mixed separators break
+#     CMake install rules);
+#   * the Windows environment already carries PLATFORM=x64, so the real target
+#     platform travels in TARGET_PLATFORM and is exported on every command.
 
 on:
   workflow_dispatch:
-    inputs:
-      flavor:
-        description: 'gui = Qt benchmark UI, developer = testfw_app command line runner'
-        required: true
-        default: 'gui'
-        type: choice
-        options:
-          - gui
-          - developer
-      bundle_data:
-        description: 'Bundle the benchmark test data into the package (true = runs offline)'
-        required: true
-        default: 'true'
-        type: choice
-        options:
-          - 'true'
-          - 'false'
 
 permissions:
   contents: read
@@ -45,22 +31,20 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WORKSPACE: ${{ github.workspace }}
   TARGET_PLATFORM: vs2022-x64
   CONFIG: Release
   PRODUCT_ID: gfxbench
   PRODUCT_VERSION: 5.1.5
-  APPLICATION_TYPE: ${{ inputs.flavor }}
-  BUNDLE_DATA: ${{ inputs.bundle_data }}
+  APPLICATION_TYPE: gui
+  BUNDLE_DATA: 'true'
   CMAKE_BUILD_PARALLEL_LEVEL: '8'
-  # CMake 4.x removed compatibility with cmake_minimum_required(<3.5); glew/glfw/
-  # AgilitySDK still declare ancient minimums. This env var seeds the cache entry
-  # so old vendored projects configure without patching their sources.
+  # CMake 4.x removed compatibility with cmake_minimum_required(<3.5); glew/glfw
+  # and AgilitySDK still declare ancient minimums.
   CMAKE_POLICY_VERSION_MINIMUM: '3.5'
 
 jobs:
   build-windows:
-    name: Build GFXBench ${{ inputs.flavor }} (bundle_data=${{ inputs.bundle_data }})
+    name: Build GFXBench Windows package
     runs-on: windows-latest
     timeout-minutes: 355
 
@@ -71,17 +55,11 @@ jobs:
           fetch-depth: 1
           submodules: false
 
-      - name: Set up MSVC toolchain (cl.exe, dumpbin.exe, MSBuild)
+      - name: Set up MSVC toolchain
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: amd64
 
-      # windows-latest now ships Visual Studio 18 (2026); there is no VS 17 (2022)
-      # anymore, and driving CMake's Visual Studio generator against it fails with
-      # "No CMAKE_C_COMPILER could be found". The MSVC environment is already loaded
-      # into PATH by msvc-dev-cmd, so build with Ninja instead: same compiler, one
-      # single-config generator, and it cannot trip over VS/MSBuild project plumbing.
-      # Only the vs2022-x64 entry of set_env is rewritten, nothing else.
       - name: Use Ninja generator for the vs2022-x64 platform
         shell: bash
         run: |
@@ -111,7 +89,6 @@ jobs:
           which ninja && ninja --version
 
       - name: Install Qt 5.15.2 (msvc2019_64)
-        if: ${{ inputs.flavor == 'gui' }}
         shell: pwsh
         run: |
           python -m pip install --quiet aqtinstall
@@ -121,11 +98,7 @@ jobs:
           "C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_PATH
           & C:\Qt\5.15.2\msvc2019_64\bin\qmake.exe -query QT_VERSION
 
-      # frameworks/cudaw includes cuda.h unconditionally; upstream CI installs the
-      # CUDA toolkit for the Windows jobs as well. If this step fails anyway, the
-      # build step below falls back to SKIP=cudaw and systeminfo simply compiles
-      # without CUDA support.
-      - name: Install CUDA toolkit (cudaw needs cuda.h)
+      - name: Install CUDA toolkit (cudaw includes cuda.h unconditionally)
         id: cuda
         continue-on-error: true
         uses: Jimver/cuda-toolkit@v0.2.15
@@ -137,13 +110,12 @@ jobs:
       - name: Check CUDA headers
         shell: bash
         run: |
-          echo "CUDA_PATH=${CUDA_PATH:-<unset>}"
           if [ -n "${CUDA_PATH:-}" ] && [ -f "${CUDA_PATH}/include/cuda.h" ]; then
             echo "CUDA_HDR=yes" >> "$GITHUB_ENV"
-            echo "cuda.h found"
+            echo "cuda.h found at ${CUDA_PATH}/include"
           else
             echo "CUDA_HDR=no" >> "$GITHUB_ENV"
-            echo "::warning::cuda.h not found - cudaw will be skipped"
+            echo "::warning::cuda.h not found - frameworks/cudaw will be skipped"
           fi
 
       - name: Show toolchain and disk
@@ -151,21 +123,16 @@ jobs:
         run: |
           set -euo pipefail
           cmake --version | head -n 1
+          ninja --version
           which cl.exe || echo "WARNING: cl.exe not on PATH"
-          which dumpbin.exe || echo "WARNING: dumpbin.exe not on PATH"
-          echo "ambient PLATFORM=${PLATFORM:-<unset>} (ignored, we use TARGET_PLATFORM=$TARGET_PLATFORM)"
-          echo "VULKAN_SDK=${VULKAN_SDK:-<unset>}"
+          echo "ambient PLATFORM=${PLATFORM:-<unset>} (ignored, using TARGET_PLATFORM=$TARGET_PLATFORM)"
           echo "QT5_BIN_PATH=${QT5_BIN_PATH:-<unset>}"
           nproc
-          powershell -NoProfile -Command "Get-PSDrive C | Select-Object @{n='FreeGB';e={[math]::Round(\$_.Free/1GB,1)}}" || true
 
       - name: Build third-party libraries
         shell: bash
         run: |
           set -uo pipefail
-          # MSYS mixed separators (D:\a\x/y) break CMake install rules with
-          # "Invalid character escape '\a'", so give the scripts a forward-slash
-          # absolute path instead of GitHub's native D:\... workspace value.
           export WORKSPACE="$(cygpath -m "$PWD")"
           echo "WORKSPACE=$WORKSPACE"
           LOG="$WORKSPACE/build-3rdparty.log"
@@ -183,26 +150,27 @@ jobs:
           fi
           echo "Third-party build finished"
 
-      - name: Build GFXBench and package
+      - name: Build and package (upstream CPack path)
         shell: bash
         env:
           MP_COMPILE: 'true'
         run: |
           set -uo pipefail
-          EXTRA=""
-          if [ "${APPLICATION_TYPE}" = "developer" ]; then
-            # developer runner has no UI, it needs every test config next to the exe
-            EXTRA="GFX_TESTS=all"
-          fi
+          export WORKSPACE="$(cygpath -m "$PWD")"
+          # Setting ARCHIVE_ROOT makes scripts/build.sh use the "package" target,
+          # which runs the repo's own install rules + CPack instead of a plain
+          # install, and copies the result into $ARCHIVE_ROOT.
+          export ARCHIVE_ROOT="$WORKSPACE/archive"
+          mkdir -p "$ARCHIVE_ROOT"
           if [ "${CUDA_HDR}" != "yes" ]; then
             echo "::warning::no CUDA headers, skipping frameworks/cudaw"
             export SKIP=cudaw
           fi
-          export WORKSPACE="$(cygpath -m "$PWD")"
           echo "WORKSPACE=$WORKSPACE"
+          echo "ARCHIVE_ROOT=$ARCHIVE_ROOT"
           LOG="$WORKSPACE/build-main.log"
           : > "$LOG"
-          env PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" $EXTRA ./scripts/build.sh >> "$LOG" 2>&1 &
+          env PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" ./scripts/build.sh >> "$LOG" 2>&1 &
           pid=$!
           while kill -0 "$pid" 2>/dev/null; do
             sleep 45
@@ -215,66 +183,42 @@ jobs:
           fi
           echo "Build finished"
 
-      - name: Collect and zip the package
+      - name: Verify package
         shell: bash
         run: |
           set -euo pipefail
-          echo "--- tfw-pkg ---"
-          ls tfw-pkg 2>/dev/null || true
-          echo "--- install dir ---"
-          ls "out/install/${TARGET_PLATFORM}" 2>/dev/null || true
-
-          if [ "${APPLICATION_TYPE}" = "gui" ]; then
-            SRC="out/install/${TARGET_PLATFORM}"
-            exe_name="gfxbench.exe"
-          else
-            SRC="tfw-pkg"
-            exe_name="testfw_app.exe"
-          fi
-
-          if [ ! -f "${SRC}/bin/${exe_name}" ]; then
-            echo "::error::${SRC}/bin/${exe_name} not found"
-            find . -name "${exe_name}" -not -path './.git/*' | head -n 10 || true
+          echo "--- archive ---"
+          ls -lh archive || true
+          zip_file="$(ls -1 archive/*.zip 2>/dev/null | head -n 1 || true)"
+          if [ -z "$zip_file" ]; then
+            echo "::error::no ZIP produced by CPack in $PWD/archive"
+            find . -maxdepth 3 -name '*.zip' -not -path './.git/*' | head -n 10 || true
             exit 1
           fi
-
-          if [ "${BUNDLE_DATA}" = "true" ]; then
-            echo "--- bundled data ---"
-            du -sh "${SRC}/data" 2>/dev/null || true
-            if [ ! -d "${SRC}/data/gfx" ] || [ -z "$(ls -A "${SRC}/data/gfx" 2>/dev/null)" ]; then
-              echo "::error::BUNDLE_DATA=true but ${SRC}/data/gfx is empty"
-              exit 1
-            fi
-            ls -la "${SRC}/data/gfx"
-          fi
-          if [ -f "${SRC}/testlist_corporate.json" ] || [ -f "${SRC}/${exe_name%%.exe}.json" ] || ls "${SRC}"/testlist*.json >/dev/null 2>&1; then
-            echo "--- testlist ---"
-            ls -la "${SRC}"/testlist*.json 2>/dev/null || true
-          fi
-
-          # VC runtime next to the exe (fresh machines often miss it)
-          for dll in msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll concrt140.dll; do
-            if [ -f "/c/Windows/System32/$dll" ]; then
-              cp -f "/c/Windows/System32/$dll" "${SRC}/bin/" 2>/dev/null || true
-            fi
-          done
-
-          mkdir -p artifact
-          OUT="artifact/gfxbench-${PRODUCT_VERSION}-${TARGET_PLATFORM}-${APPLICATION_TYPE}-corporate.zip"
+          echo "zip: $zip_file"
+          echo "--- top level of the package ---"
           SEVENZIP="/c/Program Files/7-Zip/7z.exe"
           if [ -x "$SEVENZIP" ]; then
-            "$SEVENZIP" a -tzip -mx=1 -bso0 -bsp0 "$OUT" "${SRC%/}"/*
-          else
-            ( cd "$SRC" && tar -a -c -f "$WORKSPACE/$OUT" * )
+            "$SEVENZIP" l "$zip_file" | awk '{print $NF}' | grep -E '^[^/]+/$' | head -n 20 || true
           fi
-          ls -lh "$OUT"
-          sha256sum "$OUT" > artifact/ZIP_SHA256SUMS.txt
+          echo "--- data must be inside the package ---"
+          if [ -x "$SEVENZIP" ]; then
+            count="$("$SEVENZIP" l "$zip_file" | grep -c 'data/gfx/' || true)"
+            echo "entries under data/gfx: $count"
+            if [ "${count:-0}" -lt 100 ]; then
+              echo "::error::test data looks missing from the package"
+              exit 1
+            fi
+          fi
+          mkdir -p artifact
+          cp "$zip_file" artifact/
+          sha256sum artifact/*.zip > artifact/ZIP_SHA256SUMS.txt
           cat artifact/ZIP_SHA256SUMS.txt
 
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: gfxbench-windows-${{ inputs.flavor }}
+          name: gfxbench-windows
           path: |
             artifact/*.zip
             artifact/ZIP_SHA256SUMS.txt
