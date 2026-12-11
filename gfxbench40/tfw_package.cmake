@@ -37,6 +37,14 @@ if("${APPLICATION_TYPE}" STREQUAL "gui")
     if(NOT OPT_COMMUNITY_BUILD)
         if( ${PRODUCT_ID} STREQUAL "gfxbench" )
             copy_all_config_jsons()
+        elseif("$ENV{PRODUCT_ID}" STREQUAL "gfxbench")
+            # The multi-API "gfxbench" product configures this project once per API
+            # (PRODUCT_ID=gfxbench_gl, gfxbench_dx, ...) and writes its own
+            # testlist_corporate.json afterwards. Writing ours under the same name
+            # means the two overwrite each other depending on configure order; the
+            # desktop app then embedded the GL-only list, so DX11/DX12/Vulkan had
+            # no test entries in the UI. Skip the copy for that parent product.
+            message(STATUS "Multi-API product: skipping gfxbench40 corporate testlist copy")
         else() 
             file(COPY "${CMAKE_CURRENT_LIST_DIR}/resources/${PRODUCT_ID}/testlist_corporate.json" DESTINATION ${TFW_PACKAGE_DIR} NO_SOURCE_PERMISSIONS)
         endif()
