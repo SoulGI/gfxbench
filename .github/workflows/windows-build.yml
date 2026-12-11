@@ -5,13 +5,17 @@ name: Windows Build
 #
 # Layout of the produced ZIP (same as the official CPack/NSIS install tree):
 #   bin/gfxbench.exe        (+ Qt5*.dll, plugins/, vc runtime)
-#   config/                 (testlist + config json)
-#   data/gfx/scene5_normal  (33 MB)
-#   data/gfx/scene5_high    (944 MB)
+#   config/                 (testlist_corporate.json + config json)
+#   data/gfx/scene5_normal  (~33 MB)
+#   data/gfx/scene5_high    (~944 MB)
 #   images/, plugins/
 #
 # flavour=gui       -> Qt GUI app (needs Qt 5.15.2 msvc2019_64, installed via aqt)
 # flavour=developer -> plain testfw_app.exe (no Qt at all)
+#
+# NOTE: the Windows environment already contains PLATFORM=x64 (set by the MSVC
+# developer prompt), so the real target platform lives in TARGET_PLATFORM and is
+# exported explicitly on every build command line.
 
 on:
   workflow_dispatch:
@@ -42,10 +46,10 @@ concurrency:
 
 env:
   WORKSPACE: ${{ github.workspace }}
+  TARGET_PLATFORM: vs2022-x64
   CONFIG: Release
   PRODUCT_ID: gfxbench
   PRODUCT_VERSION: 5.1.5
-  PLATFORM: vs2022-x64
   APPLICATION_TYPE: ${{ inputs.flavor }}
   BUNDLE_DATA: ${{ inputs.bundle_data }}
 
@@ -78,17 +82,18 @@ jobs:
           "C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_PATH
           & C:\Qt\5.15.2\msvc2019_64\bin\qmake.exe -query QT_VERSION
 
-      - name: Show toolchain / disk
+      - name: Show toolchain and disk
         shell: bash
         run: |
           set -euo pipefail
           cmake --version | head -n 1
-          cl 2>&1 | head -n 2 || true
+          which cl.exe || echo "WARNING: cl.exe not on PATH"
           which dumpbin.exe || echo "WARNING: dumpbin.exe not on PATH"
+          echo "ambient PLATFORM=${PLATFORM:-<unset>} (ignored, we use TARGET_PLATFORM=$TARGET_PLATFORM)"
           echo "VULKAN_SDK=${VULKAN_SDK:-<unset>}"
           echo "QT5_BIN_PATH=${QT5_BIN_PATH:-<unset>}"
-          df -h /d / 2>/dev/null || df -h . || true
           nproc
+          powershell -NoProfile -Command "Get-PSDrive C | Select-Object @{n='FreeGB';e={[math]::Round(\$_.Free/1GB,1)}}" || true
 
       - name: Build third-party libraries
         shell: bash
@@ -96,7 +101,7 @@ jobs:
           set -uo pipefail
           LOG="$WORKSPACE/build-3rdparty.log"
           : > "$LOG"
-          ./scripts/build-3rdparty.sh >> "$LOG" 2>&1 &
+          PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" ./scripts/build-3rdparty.sh >> "$LOG" 2>&1 &
           pid=$!
           while kill -0 "$pid" 2>/dev/null; do
             sleep 45
@@ -115,9 +120,14 @@ jobs:
           MP_COMPILE: 'true'
         run: |
           set -uo pipefail
+          EXTRA=""
+          if [ "${APPLICATION_TYPE}" = "developer" ]; then
+            # developer runner has no UI, it needs every test config next to the exe
+            EXTRA="GFX_TESTS=all"
+          fi
           LOG="$WORKSPACE/build-main.log"
           : > "$LOG"
-          ./scripts/build.sh >> "$LOG" 2>&1 &
+          env PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" $EXTRA ./scripts/build.sh >> "$LOG" 2>&1 &
           pid=$!
           while kill -0 "$pid" 2>/dev/null; do
             sleep 45
@@ -137,39 +147,45 @@ jobs:
           echo "--- tfw-pkg ---"
           ls tfw-pkg 2>/dev/null || true
           echo "--- install dir ---"
-          ls "out/install/${PLATFORM}" 2>/dev/null || true
-          if [ "${BUNDLE_DATA}" = "true" ]; then
-            echo "--- bundled data ---"
-            du -sh tfw-pkg/data 2>/dev/null || true
-            find tfw-pkg/data -type f 2>/dev/null | wc -l
-            if [ ! -d "tfw-pkg/data/gfx" ] || [ -z "$(find tfw-pkg/data/gfx -mindepth 1 -maxdepth 1 2>/dev/null)" ]; then
-              echo "::error::BUNDLE_DATA=true but tfw-pkg/data/gfx is empty"
-              exit 1
-            fi
-          fi
+          ls "out/install/${TARGET_PLATFORM}" 2>/dev/null || true
 
           if [ "${APPLICATION_TYPE}" = "gui" ]; then
-            SRC="out/install/${PLATFORM}"
+            SRC="out/install/${TARGET_PLATFORM}"
             exe_name="gfxbench.exe"
           else
             SRC="tfw-pkg"
             exe_name="testfw_app.exe"
           fi
+
           if [ ! -f "${SRC}/bin/${exe_name}" ]; then
             echo "::error::${SRC}/bin/${exe_name} not found"
             find . -name "${exe_name}" -not -path './.git/*' | head -n 10 || true
             exit 1
           fi
 
+          if [ "${BUNDLE_DATA}" = "true" ]; then
+            echo "--- bundled data ---"
+            du -sh "${SRC}/data" 2>/dev/null || true
+            if [ ! -d "${SRC}/data/gfx" ] || [ -z "$(ls -A "${SRC}/data/gfx" 2>/dev/null)" ]; then
+              echo "::error::BUNDLE_DATA=true but ${SRC}/data/gfx is empty"
+              exit 1
+            fi
+            ls -la "${SRC}/data/gfx"
+          fi
+          if [ -f "${SRC}/testlist_corporate.json" ] || [ -f "${SRC}/${exe_name%%.exe}.json" ] || ls "${SRC}"/testlist*.json >/dev/null 2>&1; then
+            echo "--- testlist ---"
+            ls -la "${SRC}"/testlist*.json 2>/dev/null || true
+          fi
+
           # VC runtime next to the exe (fresh machines often miss it)
           for dll in msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll concrt140.dll; do
             if [ -f "/c/Windows/System32/$dll" ]; then
-              cp -f "/c/Windows/System32/$dll" "${SRC}/bin/" || true
+              cp -f "/c/Windows/System32/$dll" "${SRC}/bin/" 2>/dev/null || true
             fi
           done
 
-          OUT="artifact/gfxbench-${PRODUCT_VERSION}-${PLATFORM}-${APPLICATION_TYPE}-corporate.zip"
           mkdir -p artifact
+          OUT="artifact/gfxbench-${PRODUCT_VERSION}-${TARGET_PLATFORM}-${APPLICATION_TYPE}-corporate.zip"
           SEVENZIP="/c/Program Files/7-Zip/7z.exe"
           if [ -x "$SEVENZIP" ]; then
             "$SEVENZIP" a -tzip -mx=1 -bso0 -bsp0 "$OUT" "${SRC%/}"/*
@@ -179,7 +195,6 @@ jobs:
           ls -lh "$OUT"
           sha256sum "$OUT" > artifact/ZIP_SHA256SUMS.txt
           cat artifact/ZIP_SHA256SUMS.txt
-          echo "ZIP_PATH=$OUT" >> "$GITHUB_ENV"
 
       - name: Upload package
         uses: actions/upload-artifact@v4
