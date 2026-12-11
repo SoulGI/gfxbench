@@ -203,11 +203,16 @@ jobs:
           ls out/install/vs2022-x64/config 2>/dev/null | cut -d_ -f1 | sort | uniq -c || true
           echo "--- top level of the install tree ---"
           ls out/install/vs2022-x64 2>/dev/null || true
-          echo "--- API ids embedded in the built exe ---"
+          echo "--- which testlist is embedded in the built exe ---"
+          # configs are embedded too, so a bare test id (dx_5_high) proves nothing;
+          # the "test_name" field only exists in test lists.
           EXE=out/install/vs2022-x64/bin/gfxbench.exe
-          for m in gl_5_high dx_5_high dx12_5_high vulkan_5_high gl_4 dx_4 metal_4; do
-            if grep -aq "$m" "$EXE" 2>/dev/null; then echo "  $m : present"; else echo "  $m : ABSENT"; fi
-          done
+          check() { if grep -aqF "$2" "$EXE" 2>/dev/null; then echo "  $1 : present"; else echo "  $1 : ABSENT"; fi; }
+          check 'testlist embedded (field test_name)'   'test_name'
+          check 'multi-API marker  dx_5_high'           '"test_name": "dx_5_high"'
+          check 'multi-API marker  vulkan_5_high'       '"test_name": "vulkan_5_high"'
+          check 'GL-only marker    gl_egypt'            '"test_name": "gl_egypt"'
+          echo "  expected: testlist=present, dx/vulkan=present, gl_egypt=ABSENT"
       - name: Verify package
         shell: bash
         run: |
