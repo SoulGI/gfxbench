@@ -127,6 +127,10 @@ const char* Dictionary::getLocalizedString(const char* key) const
     if (found == mCurrentMap->end()) {
         return isDescription ? empty.c_str() : key;
     }
+    // The English source marks text that was never written with this placeholder.
+    if (found->second == "!!! NOT LOCALIZED !!!") {
+        return empty.c_str();
+    }
     return found->second.c_str();
 }
 

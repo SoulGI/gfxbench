@@ -57,7 +57,12 @@ QString Dictionary::getString(const QString &stringId) const
         }
         return stringId;
     }
-    return (*m_currentMap)[stringId];
+    const QString value = (*m_currentMap)[stringId];
+    // The English source marks text that was never written with this placeholder.
+    if (value == QLatin1String("!!! NOT LOCALIZED !!!")) {
+        return QString();
+    }
+    return value;
 }
 
 

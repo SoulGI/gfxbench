@@ -147,6 +147,10 @@ public class Localizator {
 		if (localizedString.equals(attribName) && attribName.endsWith("_desc")) {
 			localizedString = "";
 		}
+		// The English source marks text that was never written with this placeholder.
+		if (localizedString.contains("NOT LOCALIZED")) {
+			localizedString = "";
+		}
 		
 		return localizedString;
 	}
