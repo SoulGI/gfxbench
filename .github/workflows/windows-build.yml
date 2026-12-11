@@ -163,6 +163,11 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          # MSYS mixed separators (D:\a\x/y) break CMake install rules with
+          # "Invalid character escape '\a'", so give the scripts a forward-slash
+          # absolute path instead of GitHub's native D:\... workspace value.
+          export WORKSPACE="$(cygpath -m "$PWD")"
+          echo "WORKSPACE=$WORKSPACE"
           LOG="$WORKSPACE/build-3rdparty.log"
           : > "$LOG"
           PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" ./scripts/build-3rdparty.sh >> "$LOG" 2>&1 &
@@ -193,6 +198,8 @@ jobs:
             echo "::warning::no CUDA headers, skipping frameworks/cudaw"
             export SKIP=cudaw
           fi
+          export WORKSPACE="$(cygpath -m "$PWD")"
+          echo "WORKSPACE=$WORKSPACE"
           LOG="$WORKSPACE/build-main.log"
           : > "$LOG"
           env PLATFORM="$TARGET_PLATFORM" CONFIG="$CONFIG" $EXTRA ./scripts/build.sh >> "$LOG" 2>&1 &
