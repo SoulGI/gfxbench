@@ -1,0 +1,72 @@
+name: Win Diag
+
+# One-off diagnostics: why does CMake's "Visual Studio 17 2022" generator fail to
+# find the VS instance inside the bash steps of the Windows build workflow?
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC 2022 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Env probe (bash)
+        shell: bash
+        run: |
+          echo "=== vars that matter for VS discovery ==="
+          env | grep -iE '^(programfiles|programw6432|vs|vscmd|vc|windows|framework|comspec|systemroot)' | sort | cut -c1-160
+          echo
+          echo "=== VS installer dir ==="
+          ls -la "/c/Program Files (x86)/Microsoft Visual Studio/Installer/" 2>&1 | head -n 20
+          echo
+          echo "=== vswhere (all) ==="
+          VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          "$VSWHERE" -all -prerelease -products '*' -property installationPath 2>&1 | head -n 20
+          echo
+          echo "=== vswhere (with VC tools requirement) ==="
+          "$VSWHERE" -all -prerelease -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>&1 | head -n 20
+          echo
+          echo "=== cmake ==="
+          cmake --version | head -n 1
+          which cmake
+
+      - name: Try VS generator from bash
+        shell: bash
+        run: |
+          mkdir -p /tmp/t1 && cd /tmp/t1
+          printf 'cmake_minimum_required(VERSION 3.20)\nproject(t C)\nmessage(STATUS "hello")\n' > CMakeLists.txt
+          echo "--- cmake -G 'Visual Studio 17 2022' -A x64 ---"
+          cmake -G "Visual Studio 17 2022" -A x64 -S . -B build 2>&1 | tail -n 20 || true
+          echo "--- cmake -G 'Visual Studio 17 2022' (no -A) ---"
+          cmake -G "Visual Studio 17 2022" -S . -B build2 2>&1 | tail -n 20 || true
+
+      - name: Try VS generator from pwsh
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 't2'
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          Set-Content -Path (Join-Path $d 'CMakeLists.txt') -Value "cmake_minimum_required(VERSION 3.20)`nproject(t C)`nmessage(STATUS `"hello`")"
+          Write-Host "--- pwsh: cmake -G 'Visual Studio 17 2022' -A x64 ---"
+          cmake -G "Visual Studio 17 2022" -A x64 -S $d -B (Join-Path $d 'build') 2>&1 | Select-Object -Last 20
+
+      - name: Try Ninja + cl from bash
+        shell: bash
+        run: |
+          mkdir -p /tmp/t3 && cd /tmp/t3
+          printf 'cmake_minimum_required(VERSION 3.20)\nproject(t CXX)\nadd_executable(t main.cpp)\n' > CMakeLists.txt
+          printf 'int main(){return 0;}\n' > main.cpp
+          echo "--- ninja ---"
+          which ninja
+          cmake -G Ninja -S . -B build 2>&1 | tail -n 10 || true
+          cmake --build build 2>&1 | tail -n 10 || true
+          ls -la build 2>/dev/null | head -n 10
