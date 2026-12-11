@@ -171,6 +171,8 @@ public class Utils {
 	}
 
 	private static String appendDescString(String desc, String appendum) {
+		if(appendum == null || appendum.equals(""))
+			return desc;
 		if(desc.equals(""))
 			return appendum;
 		else

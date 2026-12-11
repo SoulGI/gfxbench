@@ -113,12 +113,19 @@ void Dictionary::setLocale(const std::string& locale)
 
 const char* Dictionary::getLocalizedString(const char* key) const
 {
+    static const std::string empty;
+
+    // A missing description must not show up as a raw key in the UI.
+    const std::string keyString(key);
+    const bool isDescription = keyString.size() > 5 &&
+            keyString.compare(keyString.size() - 5, 5, "_desc") == 0;
+
     if (mCurrentMap == nullptr) {
-        return key;
+        return isDescription ? empty.c_str() : key;
     }
     auto found = mCurrentMap->find(key);
     if (found == mCurrentMap->end()) {
-        return key;
+        return isDescription ? empty.c_str() : key;
     }
     return found->second.c_str();
 }

@@ -51,6 +51,10 @@ QString Dictionary::getString(const QString &stringId) const
         return stringId;
     }
     if (!m_currentMap->contains(stringId)) {
+        // A missing description must not show up as a raw key in the UI.
+        if (stringId.endsWith(QLatin1String("_desc"))) {
+            return QString();
+        }
         return stringId;
     }
     return (*m_currentMap)[stringId];

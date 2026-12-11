@@ -143,6 +143,10 @@ public class Localizator {
 				localizedString = attribName;
 			}
 		}
+		// A missing description must not show up as a raw key in the UI.
+		if (localizedString.equals(attribName) && attribName.endsWith("_desc")) {
+			localizedString = "";
+		}
 		
 		return localizedString;
 	}
