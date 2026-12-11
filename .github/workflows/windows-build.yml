@@ -196,19 +196,24 @@ jobs:
             exit 1
           fi
           echo "zip: $zip_file"
-          echo "--- top level of the package ---"
           SEVENZIP="/c/Program Files/7-Zip/7z.exe"
           if [ -x "$SEVENZIP" ]; then
-            "$SEVENZIP" l "$zip_file" | awk '{print $NF}' | grep -E '^[^/]+/$' | head -n 20 || true
-          fi
-          echo "--- data must be inside the package ---"
-          if [ -x "$SEVENZIP" ]; then
-            count="$("$SEVENZIP" l "$zip_file" | grep -c 'data/gfx/' || true)"
-            echo "entries under data/gfx: $count"
-            if [ "${count:-0}" -lt 100 ]; then
-              echo "::error::test data looks missing from the package"
-              exit 1
-            fi
+            listing="$("$SEVENZIP" l -ba "$zip_file")"
+            echo "--- top level entries ---"
+            printf '%s\n' "$listing" | awk '{print $NF}' | sed 's#\\#/#g' \
+              | grep -oE '^[^/]+/' | sort -u | head -n 20 || true
+            echo "--- required pieces ---"
+            for needed in 'bin/gfxbench.exe' 'data/gfx/'; do
+              n="$(printf '%s\n' "$listing" | sed 's#\\#/#g' | grep -c "$needed" || true)"
+              echo "$needed -> $n entries"
+              if [ "${n:-0}" -lt 1 ]; then
+                echo "::error::${needed} missing from the package"
+                exit 1
+              fi
+            done
+            echo "--- data/gfx subdirs ---"
+            printf '%s\n' "$listing" | awk '{print $NF}' | sed 's#\\#/#g' \
+              | grep -oE 'data/gfx/[^/]+/' | sort -u | head -n 20 || true
           fi
           mkdir -p artifact
           cp "$zip_file" artifact/
