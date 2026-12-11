@@ -1,0 +1,204 @@
+name: Windows Build
+
+# Builds GFXBench 5.1.5 for Windows (MSVC 2022) and publishes a ZIP that already
+# contains the benchmark test data (BUNDLE_DATA=true -> tfw-pkg/data).
+#
+# Layout of the produced ZIP (same as the official CPack/NSIS install tree):
+#   bin/gfxbench.exe        (+ Qt5*.dll, plugins/, vc runtime)
+#   config/                 (testlist + config json)
+#   data/gfx/scene5_normal  (33 MB)
+#   data/gfx/scene5_high    (944 MB)
+#   images/, plugins/
+#
+# flavour=gui       -> Qt GUI app (needs Qt 5.15.2 msvc2019_64, installed via aqt)
+# flavour=developer -> plain testfw_app.exe (no Qt at all)
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: 'gui = Qt benchmark UI, developer = testfw_app command line runner'
+        required: true
+        default: 'gui'
+        type: choice
+        options:
+          - gui
+          - developer
+      bundle_data:
+        description: 'Bundle the benchmark test data into the package (true = runs offline)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build
+  cancel-in-progress: false
+
+env:
+  WORKSPACE: ${{ github.workspace }}
+  CONFIG: Release
+  PRODUCT_ID: gfxbench
+  PRODUCT_VERSION: 5.1.5
+  PLATFORM: vs2022-x64
+  APPLICATION_TYPE: ${{ inputs.flavor }}
+  BUNDLE_DATA: ${{ inputs.bundle_data }}
+
+jobs:
+  build-windows:
+    name: Build GFXBench ${{ inputs.flavor }} (bundle_data=${{ inputs.bundle_data }})
+    runs-on: windows-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Set up MSVC 2022 toolchain (cl.exe, dumpbin.exe, MSBuild)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Install Qt 5.15.2 (msvc2019_64)
+        if: ${{ inputs.flavor == 'gui' }}
+        shell: pwsh
+        run: |
+          python -m pip install --quiet aqtinstall
+          python -m aqt install-qt windows desktop 5.15.2 win64_msvc2019_64 -O C:\Qt
+          "QT5_BIN_PATH=C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_ENV
+          "QT_PLUGINS_DIR=C:/Qt/5.15.2/msvc2019_64/plugins" >> $env:GITHUB_ENV
+          "C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_PATH
+          & C:\Qt\5.15.2\msvc2019_64\bin\qmake.exe -query QT_VERSION
+
+      - name: Show toolchain / disk
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --version | head -n 1
+          cl 2>&1 | head -n 2 || true
+          which dumpbin.exe || echo "WARNING: dumpbin.exe not on PATH"
+          echo "VULKAN_SDK=${VULKAN_SDK:-<unset>}"
+          echo "QT5_BIN_PATH=${QT5_BIN_PATH:-<unset>}"
+          df -h /d / 2>/dev/null || df -h . || true
+          nproc
+
+      - name: Build third-party libraries
+        shell: bash
+        run: |
+          set -uo pipefail
+          LOG="$WORKSPACE/build-3rdparty.log"
+          : > "$LOG"
+          ./scripts/build-3rdparty.sh >> "$LOG" 2>&1 &
+          pid=$!
+          while kill -0 "$pid" 2>/dev/null; do
+            sleep 45
+            echo "[$(date -u +%T)] 3rdparty running | $(tail -c 400 "$LOG" | tr '\n' ' ' | cut -c1-220)"
+          done
+          if ! wait "$pid"; then
+            echo "::error::build-3rdparty.sh failed"
+            tail -n 150 "$LOG"
+            exit 1
+          fi
+          echo "Third-party build finished"
+
+      - name: Build GFXBench and package
+        shell: bash
+        env:
+          MP_COMPILE: 'true'
+        run: |
+          set -uo pipefail
+          LOG="$WORKSPACE/build-main.log"
+          : > "$LOG"
+          ./scripts/build.sh >> "$LOG" 2>&1 &
+          pid=$!
+          while kill -0 "$pid" 2>/dev/null; do
+            sleep 45
+            echo "[$(date -u +%T)] build running | $(tail -c 400 "$LOG" | tr '\n' ' ' | cut -c1-220)"
+          done
+          if ! wait "$pid"; then
+            echo "::error::build.sh failed"
+            tail -n 250 "$LOG"
+            exit 1
+          fi
+          echo "Build finished"
+
+      - name: Collect and zip the package
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "--- tfw-pkg ---"
+          ls tfw-pkg 2>/dev/null || true
+          echo "--- install dir ---"
+          ls "out/install/${PLATFORM}" 2>/dev/null || true
+          if [ "${BUNDLE_DATA}" = "true" ]; then
+            echo "--- bundled data ---"
+            du -sh tfw-pkg/data 2>/dev/null || true
+            find tfw-pkg/data -type f 2>/dev/null | wc -l
+            if [ ! -d "tfw-pkg/data/gfx" ] || [ -z "$(find tfw-pkg/data/gfx -mindepth 1 -maxdepth 1 2>/dev/null)" ]; then
+              echo "::error::BUNDLE_DATA=true but tfw-pkg/data/gfx is empty"
+              exit 1
+            fi
+          fi
+
+          if [ "${APPLICATION_TYPE}" = "gui" ]; then
+            SRC="out/install/${PLATFORM}"
+            exe_name="gfxbench.exe"
+          else
+            SRC="tfw-pkg"
+            exe_name="testfw_app.exe"
+          fi
+          if [ ! -f "${SRC}/bin/${exe_name}" ]; then
+            echo "::error::${SRC}/bin/${exe_name} not found"
+            find . -name "${exe_name}" -not -path './.git/*' | head -n 10 || true
+            exit 1
+          fi
+
+          # VC runtime next to the exe (fresh machines often miss it)
+          for dll in msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll concrt140.dll; do
+            if [ -f "/c/Windows/System32/$dll" ]; then
+              cp -f "/c/Windows/System32/$dll" "${SRC}/bin/" || true
+            fi
+          done
+
+          OUT="artifact/gfxbench-${PRODUCT_VERSION}-${PLATFORM}-${APPLICATION_TYPE}-corporate.zip"
+          mkdir -p artifact
+          SEVENZIP="/c/Program Files/7-Zip/7z.exe"
+          if [ -x "$SEVENZIP" ]; then
+            "$SEVENZIP" a -tzip -mx=1 -bso0 -bsp0 "$OUT" "${SRC%/}"/*
+          else
+            ( cd "$SRC" && tar -a -c -f "$WORKSPACE/$OUT" * )
+          fi
+          ls -lh "$OUT"
+          sha256sum "$OUT" > artifact/ZIP_SHA256SUMS.txt
+          cat artifact/ZIP_SHA256SUMS.txt
+          echo "ZIP_PATH=$OUT" >> "$GITHUB_ENV"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: gfxbench-windows-${{ inputs.flavor }}
+          path: |
+            artifact/*.zip
+            artifact/ZIP_SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-logs
+          path: |
+            build-3rdparty.log
+            build-main.log
+          if-no-files-found: ignore
+          retention-days: 14
