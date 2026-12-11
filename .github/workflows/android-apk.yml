@@ -1,0 +1,227 @@
+name: Android APK
+
+# Builds the GFXBench 5.1.5 Android GUI APK (corporate flavour, debug-signed)
+# from source and publishes the resulting *.apk as a downloadable artifact.
+#
+# Environment mirrors upstream .github/workflows/main.yml "android" job:
+#   android-arm64-v8a / Release / APPLICATION_TYPE=gui / NDK 28.0.12674087 / SDK 35-36
+
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: 'ABIs to build (space separated). The last one carries the APK and bundles the other ABIs libs.'
+        required: true
+        default: 'android-arm64-v8a'
+        type: string
+      bundle_data:
+        description: 'Bundle the benchmark test data into the APK (true = self contained but ~1GB+ APK)'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+env:
+  WORKSPACE: ${{ github.workspace }}
+  CONFIG: Release
+  APPLICATION_TYPE: gui
+  BUILD_APK: 'true'
+  CUDAToolkit_ROOT: /usr/local/cuda
+  NDK_VERSION: 28.0.12674087
+
+jobs:
+  build-android-apk:
+    name: Build GFXBench APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    env:
+      PLATFORMS: ${{ inputs.abis }}
+      BUNDLE_DATA: ${{ inputs.bundle_data }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Free disk space
+        run: |
+          set +e
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache /usr/local/lib/node_modules
+          sudo apt-get clean
+          df -h /
+          nproc
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            cmake ninja-build build-essential bison pkg-config swig \
+            python-is-python3 curl ca-certificates unzip file
+          echo "--- versions ---"
+          cmake --version | head -n 1
+          swig -version | head -n 3 || true
+          java -version 2>&1 | head -n 2
+          python --version
+
+      - name: Install Android SDK and NDK
+        run: |
+          set -euo pipefail
+          ./doc/android_deps.sh
+
+      - name: Configure Android build environment
+        run: |
+          set -euo pipefail
+          SDK="$HOME/android-sdk"
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          export ANDROID_NDK="$SDK/ndk/${NDK_VERSION}"
+          export NG_CMAKE_TOOLCHAIN_FILE="$SDK/ndk/${NDK_VERSION}/build/cmake/android.toolchain.cmake"
+          {
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+            echo "ANDROID_NDK=$ANDROID_NDK"
+            echo "NG_CMAKE_TOOLCHAIN_FILE=$NG_CMAKE_TOOLCHAIN_FILE"
+            echo "MAKEFLAGS=-j$(nproc)"
+          } >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          # Extra SDK pieces requested by app_android/gradle/libs.versions.toml
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" || true
+          test -f "$ANDROID_NDK/build/cmake/android.toolchain.cmake"
+          ls "$ANDROID_NDK" | head -n 5
+
+      - name: Install CUDA headers (frameworks/cudaw needs them on Android)
+        uses: Jimver/cuda-toolkit@v0.2.15
+        with:
+          cuda: '11.8.0'
+          sub-packages: '["cudart", "nvcc"]'
+          method: network
+
+      - name: Verify CUDA headers
+        run: |
+          set -euo pipefail
+          echo "CUDA_PATH=$CUDA_PATH"
+          ls -l /usr/local/cuda/include/cuda.h /usr/local/cuda/include/cudaGL.h
+          df -h /
+
+      - name: Build third-party libraries
+        run: |
+          set -uo pipefail
+          LOG="$WORKSPACE/build-3rdparty.log"
+          : > "$LOG"
+          for abi in $PLATFORMS; do
+            echo "::group::3rdparty for $abi"
+            PLATFORM="$abi" ./scripts/build-3rdparty.sh >> "$LOG" 2>&1 &
+            pid=$!
+            while kill -0 "$pid" 2>/dev/null; do
+              sleep 45
+              echo "[$(date -u +%T)] $abi 3rdparty running | $(tail -c 400 "$LOG" | tr '\n' ' ' | cut -c1-220)"
+            done
+            if ! wait "$pid"; then
+              echo "::endgroup::"
+              echo "::error::build-3rdparty.sh failed for $abi"
+              tail -n 150 "$LOG"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+          echo "Third-party build finished"
+          df -h /
+
+      - name: Build GFXBench and assemble the APK
+        run: |
+          set -uo pipefail
+          LOG="$WORKSPACE/build-main.log"
+          : > "$LOG"
+          LAST="$(echo $PLATFORMS | awk '{print $NF}')"
+          for abi in $PLATFORMS; do
+            if [ "$abi" = "$LAST" ]; then export BUILD_APK=true; else export BUILD_APK=false; fi
+            echo "::group::GFXBench $abi (BUILD_APK=$BUILD_APK BUNDLE_DATA=$BUNDLE_DATA)"
+            PLATFORM="$abi" ./scripts/build.sh >> "$LOG" 2>&1 &
+            pid=$!
+            while kill -0 "$pid" 2>/dev/null; do
+              sleep 45
+              echo "[$(date -u +%T)] $abi build running | $(tail -c 400 "$LOG" | tr '\n' ' ' | cut -c1-220)"
+            done
+            if ! wait "$pid"; then
+              echo "::endgroup::"
+              echo "::error::build.sh failed for $abi"
+              tail -n 250 "$LOG"
+              exit 1
+            fi
+            echo "::endgroup::"
+            # Subsequent ABIs only add native libs to the already prepared package.
+            export BUNDLE_DATA=false
+            export KEEP_TFW_PACKAGE=true
+          done
+          echo "Build finished"
+          df -h /
+
+      - name: Verify APK
+        run: |
+          set -euo pipefail
+          echo "--- tfw-pkg ---"
+          ls -la tfw-pkg | head -n 40
+          apk="$(ls -1 tfw-pkg/*.apk 2>/dev/null | head -n 1 || true)"
+          if [ -z "$apk" ]; then
+            echo "::error::No APK was produced by the build"
+            find . -name '*.apk' -not -path './.git/*' | head -n 20 || true
+            exit 1
+          fi
+          echo "APK_PATH=$apk" >> "$GITHUB_ENV"
+          echo "APK_NAME=$(basename "$apk")" >> "$GITHUB_ENV"
+          ls -lh "$apk"
+          mkdir -p artifact
+          sha256sum "$apk" > artifact/APK_SHA256SUMS.txt
+          cat artifact/APK_SHA256SUMS.txt
+          cp "$apk" artifact/
+          AAPT="$(ls -1 "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$AAPT" ]; then
+            echo "--- aapt2 badging ---"
+            "$AAPT" dump badging "$apk" 2>/dev/null | sed -n '1,12p' || true
+          fi
+          echo "--- native libs inside the APK (arm64 sample) ---"
+          unzip -l "$apk" | grep -E '^\s+[0-9]+.*lib/arm64-v8a/.*\.so' | head -n 15 || true
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gfxbench-apk
+          path: |
+            artifact/*.apk
+            artifact/APK_SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build-3rdparty.log
+            build-main.log
+          if-no-files-found: ignore
+          retention-days: 14
