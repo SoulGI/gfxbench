@@ -206,7 +206,10 @@ jobs:
           echo "--- which testlist is embedded in the built exe ---"
           # configs are embedded too, so a bare test id (dx_5_high) proves nothing;
           # the "test_name" field only exists in test lists.
-          EXE=out/install/vs2022-x64/bin/gfxbench.exe
+          # the packaged binary is tfw-pkg/bin/gfxbench.exe (fixup copies it there);
+          # out/install/.../bin is empty until CPack stages it, so locate it.
+          EXE="$(find . -name gfxbench.exe -not -path './.git/*' 2>/dev/null | head -n 1)"
+          echo "  exe: ${EXE:-<not found>}"
           check() { if grep -aqF "$2" "$EXE" 2>/dev/null; then echo "  $1 : present"; else echo "  $1 : ABSENT"; fi; }
           check 'testlist embedded (field test_name)'   'test_name'
           check 'multi-API marker  dx_5_high'           '"test_name": "dx_5_high"'
