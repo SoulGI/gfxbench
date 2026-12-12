@@ -231,7 +231,10 @@ void InfoPage::updateSystemInfo()
     for (int i = 0; mInfoShown && i < list->count(); ++i) {
         if (list->widgetAt(i) == mInfoShown) { selected = i; break; }
     }
-    const bool rebuild = keys != mRowKeys;
+    // Qt 5.15.2 QList equality uses stdext iterators removed in newer MSVC.
+    bool rebuild = keys.size() != mRowKeys.size();
+    for (int i = 0; !rebuild && i < keys.size(); ++i)
+        rebuild = keys.at(i) != mRowKeys.at(i);
     int restore = selected;
     const int leftPos = list->verticalScrollBar()->value();
     const int rightPos = ui.systemInfoDetailsScrollWidget->verticalScrollBar()->value();
