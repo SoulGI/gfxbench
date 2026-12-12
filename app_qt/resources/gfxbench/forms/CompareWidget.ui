@@ -84,7 +84,7 @@ QWidget#metricLabel
 
 QWidget#fpsLabel
 {
-	font-size: 10px;
+	font-size: 12px;
 }</string>
   </property>
   <property name="barColor" stdset="0">

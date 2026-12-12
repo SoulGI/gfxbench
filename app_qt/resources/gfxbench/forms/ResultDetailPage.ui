@@ -330,8 +330,7 @@ QPushButton#diagramHiddenButton
        </property>
        <property name="font">
         <font>
-         <family>MS Sans Serif</family>
-         <pointsize>30</pointsize>
+         <pointsize>18</pointsize>
         </font>
        </property>
        <property name="text">

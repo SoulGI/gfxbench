@@ -132,12 +132,16 @@ std::vector<std::string> TestWidget::testIdList()
 void TestWidget::setTitle(const QString &title)
 {
     m_title = title;
-    QString titleText = ui->titleLabel->fontMetrics().elidedText(QtUI::dict(m_title), Qt::ElideRight, qRound(1.0*ui->titleLabel->width()));
+    const QString fullTitle = QtUI::dict(m_title);
+    const QString titleText = ui->titleLabel->fontMetrics().elidedText(
+            fullTitle, Qt::ElideRight, ui->titleLabel->contentsRect().width());
+    ui->titleLabel->setToolTip(titleText == fullTitle ? QString() : fullTitle);
     ui->titleLabel->setText(titleText);
 }
 
 void TestWidget::setRawTitle(const QString& title)
 {
+    ui->titleLabel->setToolTip(QString());
     ui->titleLabel->setText(title);
 }
 
@@ -149,12 +153,16 @@ QString TestWidget::title() const
 void TestWidget::setDescription(const QString &description)
 {
     m_description = description;
-    QString descText = ui->descriptionLabel->fontMetrics().elidedText(QtUI::dict(m_description, m_args), Qt::ElideRight, qRound(1.75*ui->descriptionLabel->width()));
+    const QString fullDescription = QtUI::dict(m_description, m_args);
+    const QString descText = ui->descriptionLabel->fontMetrics().elidedText(
+            fullDescription, Qt::ElideRight, qRound(1.75 * ui->descriptionLabel->contentsRect().width()));
+    ui->descriptionLabel->setToolTip(descText == fullDescription ? QString() : fullDescription);
     ui->descriptionLabel->setText(descText);
 }
 
 void TestWidget::setRawDescription(const QString &description)
 {
+    ui->descriptionLabel->setToolTip(QString());
     ui->descriptionLabel->setText(description);
 }
 

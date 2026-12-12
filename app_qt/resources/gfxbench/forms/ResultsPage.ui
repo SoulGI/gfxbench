@@ -57,7 +57,7 @@ QWidget#topBar,#subresultsTopBar
 	background-color: #2a5674;
 }
 
-QLabel#sectionTitleLabel,#subresultsTItleLabel
+QLabel#sectionTitleLabel,#subresultsTitleLabel
 {
 	background-color: #2a5674;
 	color: #fff;

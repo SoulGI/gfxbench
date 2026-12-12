@@ -79,7 +79,7 @@ QWidget#yourMetricLabel,#otherMetricLabel
 
 QWidget#yourFpsLabel,#otherFpsLabel
 {
-	font-size: 10px;
+	font-size: 12px;
 }</string>
   </property>
   <property name="blueArrowLeft" stdset="0">

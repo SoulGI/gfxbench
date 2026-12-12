@@ -17,7 +17,7 @@ namespace QtUI
         QRegExp regexp("https?://\\S*");
         int lastIndex = 0;
         int index = message.indexOf(regexp);
-        while (index > 0) {
+        while (index >= 0) {
             result += message.mid(lastIndex, index - lastIndex);
             QString link = message.mid(index, regexp.matchedLength());
             result += QString("<A href=\"%1\">%1</A>").arg(link);
@@ -49,7 +49,7 @@ namespace QtUI
 		msgBox.setWindowTitle(dict(title));
         msgBox.setModal(true);
 		msgBox.setIcon(icon);
-        msgBox.setText(dict(processLinks(msg)));
+        msgBox.setText(processLinks(dict(msg)));
 		QPushButton *accept = msgBox.addButton(dict(acceptText), QMessageBox::AcceptRole);
 		accept->setObjectName("acceptButton");
 		QPushButton *reject = 0;
@@ -58,6 +58,9 @@ namespace QtUI
 			reject = msgBox.addButton(dict(rejectText), QMessageBox::RejectRole);
 			reject->setObjectName("rejectButton");
 		}
+        msgBox.setDefaultButton(reject ? reject : accept);
+        if (reject)
+            msgBox.setEscapeButton(reject);
         QFile cssFile(":/QMessageBox.css");
         cssFile.open(QFile::ReadOnly);
         QString css = cssFile.readAll();
