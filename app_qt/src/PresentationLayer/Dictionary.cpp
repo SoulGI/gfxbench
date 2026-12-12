@@ -90,7 +90,9 @@ void Dictionary::addLanguage(const QString &langCode, const QString &xmlString)
         return;
     }
 
-    m_map[langCode] = m_map["en"];
+    // A synchronized pack can predate the desktop keys bundled in this build.
+    if (!m_map.contains(langCode))
+        m_map[langCode] = m_map.value("en");
     QDomElement firstElem = doc.documentElement().firstChildElement();
     for(QDomElement elem = firstElem; !elem.isNull(); elem = elem.nextSiblingElement()) {
         QString text = elem.text().replace("%s", "%1").replace("$s", "");
@@ -107,26 +109,24 @@ void Dictionary::setLocale(const QString &locale)
         return;
     }
 
+    QString requested = locale;
+    requested.replace('_', '-');
+    const QString language = requested.section('-', 0, 0);
     m_currentLang = "en";
-    m_currentMap = &m_map["en"];
-
-    QString lang = locale;
-    lang.replace("_", "-");
-    foreach(const QString &key, availableLanguages())
-    {
-        if (key == lang)
-        {
-            m_currentLang = lang;
-            m_currentMap = &m_map[lang];
-            break;
-        }
-        if (key.contains(lang.section("-", 0, 0)))
-        {
-            m_currentLang = key;
-            m_currentMap = &m_map[key];
-            break;
+    // Exact matches must win over a generic language (notably zh-TW vs zh).
+    if (m_map.contains(requested)) {
+        m_currentLang = requested;
+    } else if (m_map.contains(language)) {
+        m_currentLang = language;
+    } else {
+        foreach (const QString &key, availableLanguages()) {
+            if (key.section('-', 0, 0) == language) {
+                m_currentLang = key;
+                break;
+            }
         }
     }
+    m_currentMap = &m_map[m_currentLang];
     emit languageChanged();
 }
 

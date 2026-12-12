@@ -1131,4 +1131,18 @@ Test durch, um die Leistung Ihres Geräts bei nativer Auflösung zu sehen. Verwe
   <string name="vulkan_5_normal_desc">Aztec Ruins ist unser spieleähnlicher API-übergreifender Test, der für die meisten modernen Grafik-APIs verfügbar ist. Er bietet Echtzeit-Global-Illumination über verzögertes Rendering in Kombination mit physikalisch basierter Schattierung. Er verwendet eine Vielzahl beliebter Rendering-Algorithmen wie Okklusions-Culling, dynamische kaskadierte Schatten und fortschrittliche Nachbearbeitungseffekte wie Bewegungsunschärfe, bildschirmraumbasierte Umgebungsverdeckung und Tiefenschärfe. Die Version Hohe Stufe bietet Partikelsimulation sowie Beleuchtung und Effekte in höherer Qualität als die Normale Stufe. Führen Sie den Onscreen-Test durch, um die Leistung Ihres Geräts bei nativer Auflösung zu sehen. Verwenden Sie die Offscreen-Version, die auf allen Geräten mit 1080p ausgeführt wird, um Ihre Werte mit anderen Geräten zu vergleichen.</string>
   <string name="vulkan_5_normal_off">1080p Aztec Ruins Vulkan (Normal Tier) Offscreen</string>
   <string name="vulkan_5_normal_off_desc">Aztec Ruins ist unser spieleähnlicher API-übergreifender Test, der für die meisten modernen Grafik-APIs verfügbar ist. Er bietet Echtzeit-Global-Illumination über verzögertes Rendering in Kombination mit physikalisch basierter Schattierung. Er verwendet eine Vielzahl beliebter Rendering-Algorithmen wie Okklusions-Culling, dynamische kaskadierte Schatten und fortschrittliche Nachbearbeitungseffekte wie Bewegungsunschärfe, bildschirmraumbasierte Umgebungsverdeckung und Tiefenschärfe. Die Version Hohe Stufe bietet Partikelsimulation sowie Beleuchtung und Effekte in höherer Qualität als die Normale Stufe. Führen Sie den Onscreen-Test durch, um die Leistung Ihres Geräts bei nativer Auflösung zu sehen. Verwenden Sie die Offscreen-Version, die auf allen Geräten mit 1080p ausgeführt wird, um Ihre Werte mit anderen Geräten zu vergleichen.</string>
+  <string name="DesktopSelectApi">Grafik-API auswählen</string>
+  <string name="DesktopSelectDevice">Gerät auswählen</string>
+  <string name="DesktopConfirm">Bestätigen</string>
+  <string name="DesktopSelectApiDevice">Grafik-API und Gerät auswählen</string>
+  <string name="DesktopCores">Kerne: %1, logische Prozessoren: %2</string>
+  <string name="DesktopBuild">Betriebssystembuild %1</string>
+  <string name="DesktopConnected">Netzbetrieb</string>
+  <string name="DesktopDisconnected">Akkubetrieb</string>
+  <string name="DesktopUnknown">Unbekannt</string>
+  <string name="DesktopOS">Betriebssystem</string>
+  <string name="DesktopDevice">%1-Gerät</string>
+  <string name="DesktopCameraName">Kameraname</string>
+  <string name="DesktopCameraType">Kameratyp</string>
+  <string name="DesktopCamera">Kamera</string>
 </resources>

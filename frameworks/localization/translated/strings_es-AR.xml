@@ -1136,4 +1136,18 @@ Para comparar los resultados con los de otros dispositivos, use la versión Fuer
   <string name="vulkan_5_normal_desc">Aztec Ruins es nuestra prueba de aspecto de juego multiplataforma de API disponible para la mayoría de las API de gráficos modernas. Presenta iluminación global en tiempo real sobre representación diferida combinada con sombreado basado en la física. Utiliza una variedad de algoritmos de representación populares, como descarte por oclusión, sombras en cascada dinámicas y efectos de posprocesamiento avanzados, como desenfoque de movimiento, oclusión ambiental en el espacio de pantalla y profundidad de campo. La versión de nivel alto presenta simulación de partículas e iluminación y efectos de mayor calidad que el nivel normal. Para ver cómo se desempeña el dispositivo en su resolución nativa, ejecute la prueba En pantalla. Para comparar los resultados con los de otros dispositivos, use la versión Fuera de pantalla que se ejecuta a 1080p en todos los dispositivos.</string>
   <string name="vulkan_5_normal_off">1080p Aztec Ruins Vulkan (nivel normal) Fuera de pantalla</string>
   <string name="vulkan_5_normal_off_desc">Aztec Ruins es nuestra prueba de aspecto de juego multiplataforma de API disponible para la mayoría de las API de gráficos modernas. Presenta iluminación global en tiempo real sobre representación diferida combinada con sombreado basado en la física. Utiliza una variedad de algoritmos de representación populares, como descarte por oclusión, sombras en cascada dinámicas y efectos de posprocesamiento avanzados, como desenfoque de movimiento, oclusión ambiental en el espacio de pantalla y profundidad de campo. La versión de nivel alto presenta simulación de partículas e iluminación y efectos de mayor calidad que el nivel normal. Para ver cómo se desempeña el dispositivo en su resolución nativa, ejecute la prueba En pantalla. Para comparar los resultados con los de otros dispositivos, use la versión Fuera de pantalla que se ejecuta a 1080p en todos los dispositivos.</string>
+  <string name="DesktopSelectApi">Seleccionar API gráfica</string>
+  <string name="DesktopSelectDevice">Seleccionar dispositivo</string>
+  <string name="DesktopConfirm">Confirmar</string>
+  <string name="DesktopSelectApiDevice">Seleccionar API gráfica y dispositivo</string>
+  <string name="DesktopCores">Núcleos: %1, procesadores lógicos: %2</string>
+  <string name="DesktopBuild">Compilación del SO: %1</string>
+  <string name="DesktopConnected">Conectado a la corriente</string>
+  <string name="DesktopDisconnected">Con batería</string>
+  <string name="DesktopUnknown">Desconocido</string>
+  <string name="DesktopOS">Sistema operativo</string>
+  <string name="DesktopDevice">Dispositivo %1</string>
+  <string name="DesktopCameraName">Nombre de la cámara</string>
+  <string name="DesktopCameraType">Tipo de cámara</string>
+  <string name="DesktopCamera">Cámara</string>
 </resources>

@@ -1280,4 +1280,18 @@ Incoming data:
 If you do not allow sending us information or test results you will only be able to run a basic test. You can still browse the result database and check your hardware specifications. Thank you for your understanding.
 
 Do you allow the outgoing traffic?</string>
+  <string name="DesktopSelectApi">Select graphics API</string>
+  <string name="DesktopSelectDevice">Select device</string>
+  <string name="DesktopConfirm">Confirm</string>
+  <string name="DesktopSelectApiDevice">Select graphics API and device</string>
+  <string name="DesktopCores">Cores: %1, logical processors: %2</string>
+  <string name="DesktopBuild">OS build %1</string>
+  <string name="DesktopConnected">Plugged in</string>
+  <string name="DesktopDisconnected">On battery</string>
+  <string name="DesktopUnknown">Unknown</string>
+  <string name="DesktopOS">Operating system</string>
+  <string name="DesktopDevice">%1 device</string>
+  <string name="DesktopCameraName">Camera name</string>
+  <string name="DesktopCameraType">Camera type</string>
+  <string name="DesktopCamera">Camera</string>
 </resources>

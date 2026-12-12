@@ -1134,4 +1134,18 @@ attribution, please contact opensource@kishonti.net.</string>
   <string name="vulkan_5_normal_desc">Aztec Ruins は、ほとんどの最新グラフィックス API で利用できるクロス API のゲームを模したテストです。遅延レンダリングと物理ベース シェーディングを組み合わせたリアルタイム グローバル イルミネーションを特徴としています。オクルージョン カリング、動的カスケード シャドウ、モーション ブラー、スクリーン スペース アンビエント オクルージョン、被写界深度などの高度なポストプロセス効果といった、一般的なさまざまなレンダリング アルゴリズムを使用しています。ハイ ティア バージョンでは、ノーマル ティアよりも高度なパーティクル シミュレーションと、より高品質な照明と効果を備えています。ネイティブ解像度でのデバイスのパフォーマンスを確認するには、オンスクリーン テストを実行してください。他のデバイスとスコアを比較するには、すべてのデバイスで 1080p で実行されるオフスクリーン バージョンを使用してください。</string>
   <string name="vulkan_5_normal_off">1080p Aztec Ruins Vulkan (Normal Tier) オフスクリーン</string>
   <string name="vulkan_5_normal_off_desc">Aztec Ruins は、ほとんどの最新グラフィックス API で利用できるクロス API のゲームを模したテストです。遅延レンダリングと物理ベース シェーディングを組み合わせたリアルタイム グローバル イルミネーションを特徴としています。オクルージョン カリング、動的カスケード シャドウ、モーション ブラー、スクリーン スペース アンビエント オクルージョン、被写界深度などの高度なポストプロセス効果といった、一般的なさまざまなレンダリング アルゴリズムを使用しています。ハイ ティア バージョンでは、ノーマル ティアよりも高度なパーティクル シミュレーションと、より高品質な照明と効果を備えています。ネイティブ解像度でのデバイスのパフォーマンスを確認するには、オンスクリーン テストを実行してください。他のデバイスとスコアを比較するには、すべてのデバイスで 1080p で実行されるオフスクリーン バージョンを使用してください。</string>
+  <string name="DesktopSelectApi">グラフィックス API を選択</string>
+  <string name="DesktopSelectDevice">デバイスを選択</string>
+  <string name="DesktopConfirm">決定</string>
+  <string name="DesktopSelectApiDevice">グラフィックス API とデバイスを選択</string>
+  <string name="DesktopCores">コア数：%1、論理プロセッサ数：%2</string>
+  <string name="DesktopBuild">OS ビルド %1</string>
+  <string name="DesktopConnected">電源に接続中</string>
+  <string name="DesktopDisconnected">バッテリー駆動</string>
+  <string name="DesktopUnknown">不明</string>
+  <string name="DesktopOS">オペレーティングシステム</string>
+  <string name="DesktopDevice">%1 デバイス</string>
+  <string name="DesktopCameraName">カメラ名</string>
+  <string name="DesktopCameraType">カメラの種類</string>
+  <string name="DesktopCamera">カメラ</string>
 </resources>

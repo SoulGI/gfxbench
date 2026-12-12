@@ -1136,4 +1136,18 @@ Você permite o tráfego de saída?</string>
   <string name="vulkan_5_normal_desc">Aztec Ruins é o nosso teste multiplataforma do tipo jogo disponível para as APIs gráficas modernas mais conhecidas. Ele apresenta iluminação global em tempo real sobre renderização adiada combinada com sombreamento baseado em física. Usa uma variedade de algoritmos de renderização conhecidos, como oclusão de seleção, sombras em cascata dinâmicas e efeitos avançados de pós-processamento, como desfoque de movimento, oclusão ambiente em espaço de tela e profundidade de campo. A versão de Nível alto apresenta simulação de partículas e iluminação e efeitos de qualidade superior à versão Normal. Para ver como o dispositivo funciona em sua resolução nativa, execute o teste Na tela. Para comparar suas pontuações com outros dispositivos, use a versão Fora da tela que é executada com resolução de 1080p em todos os dispositivos.</string>
   <string name="vulkan_5_normal_off">Aztec Ruins Vulkan (Nível normal) fora da tela 1080p</string>
   <string name="vulkan_5_normal_off_desc">Aztec Ruins é o nosso teste multiplataforma do tipo jogo disponível para as APIs gráficas modernas mais conhecidas. Ele apresenta iluminação global em tempo real sobre renderização adiada combinada com sombreamento baseado em física. Usa uma variedade de algoritmos de renderização conhecidos, como oclusão de seleção, sombras em cascata dinâmicas e efeitos avançados de pós-processamento, como desfoque de movimento, oclusão ambiente em espaço de tela e profundidade de campo. A versão de Nível alto apresenta simulação de partículas e iluminação e efeitos de qualidade superior à versão Normal. Para ver como o dispositivo funciona em sua resolução nativa, execute o teste Na tela. Para comparar suas pontuações com outros dispositivos, use a versão Fora da tela que é executada com resolução de 1080p em todos os dispositivos.</string>
+  <string name="DesktopSelectApi">Selecionar API gráfica</string>
+  <string name="DesktopSelectDevice">Selecionar dispositivo</string>
+  <string name="DesktopConfirm">Confirmar</string>
+  <string name="DesktopSelectApiDevice">Selecionar API gráfica e dispositivo</string>
+  <string name="DesktopCores">Núcleos: %1, processadores lógicos: %2</string>
+  <string name="DesktopBuild">Compilação do SO: %1</string>
+  <string name="DesktopConnected">Conectado à tomada</string>
+  <string name="DesktopDisconnected">Usando a bateria</string>
+  <string name="DesktopUnknown">Desconhecido</string>
+  <string name="DesktopOS">Sistema operacional</string>
+  <string name="DesktopDevice">Dispositivo %1</string>
+  <string name="DesktopCameraName">Nome da câmera</string>
+  <string name="DesktopCameraType">Tipo de câmera</string>
+  <string name="DesktopCamera">Câmera</string>
 </resources>

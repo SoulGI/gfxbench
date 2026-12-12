@@ -1133,4 +1133,18 @@ attribution, please contact opensource@kishonti.net.</string>
   <string name="vulkan_5_normal_desc">Aztec Ruins 是我們的跨 API 遊戲類測試，適用於大多數現代圖形 API。它具備以遞延渲染為基礎的即時全域照明，並結合以物理為基礎的著色。它採用多種常見的渲染演算法，例如遮蔽剔除、動態串聯陰影，以及動態模糊、螢幕空間環境光遮蔽、景深等進階後處理效果。High Tier 版本比 Normal Tier 版本多了粒子模擬，以及更高品質的照明與效果。若要查看裝置在其原生解析度下表現如何，請執行 Onscreen 測試。若要與其他裝置比較您的分數，請使用在所有裝置上都以 1080p 執行的 Offscreen 版本。</string>
   <string name="vulkan_5_normal_off">1080p Aztec Ruins Vulkan (Normal Tier) Offscreen</string>
   <string name="vulkan_5_normal_off_desc">Aztec Ruins 是我們的跨 API 遊戲類測試，適用於大多數現代圖形 API。它具備以遞延渲染為基礎的即時全域照明，並結合以物理為基礎的著色。它採用多種常見的渲染演算法，例如遮蔽剔除、動態串聯陰影，以及動態模糊、螢幕空間環境光遮蔽、景深等進階後處理效果。High Tier 版本比 Normal Tier 版本多了粒子模擬，以及更高品質的照明與效果。若要查看裝置在其原生解析度下表現如何，請執行 Onscreen 測試。若要與其他裝置比較您的分數，請使用在所有裝置上都以 1080p 執行的 Offscreen 版本。</string>
+  <string name="DesktopSelectApi">選擇圖形 API</string>
+  <string name="DesktopSelectDevice">選擇裝置</string>
+  <string name="DesktopConfirm">確定</string>
+  <string name="DesktopSelectApiDevice">選擇圖形 API 和裝置</string>
+  <string name="DesktopCores">實體核心數：%1，邏輯處理器數：%2</string>
+  <string name="DesktopBuild">作業系統組建：%1</string>
+  <string name="DesktopConnected">已接上電源</string>
+  <string name="DesktopDisconnected">使用電池供電</string>
+  <string name="DesktopUnknown">未知</string>
+  <string name="DesktopOS">作業系統</string>
+  <string name="DesktopDevice">%1 裝置</string>
+  <string name="DesktopCameraName">攝影機名稱</string>
+  <string name="DesktopCameraType">攝影機類型</string>
+  <string name="DesktopCamera">攝影機</string>
 </resources>

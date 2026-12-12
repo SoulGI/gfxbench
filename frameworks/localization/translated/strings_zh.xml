@@ -2,7 +2,7 @@
 <resources>
   <string name="AboutSectionTitle">关于</string>
   <string name="Accept">接受</string>
-  <string name="AppVersionCorporate">公司版本 %s</string>
+  <string name="AppVersionCorporate">企业版 %s</string>
   <string name="Back">返回</string>
   <string name="BAD_VERSION">您正在使用旧版本的 GFXBench。请更新此应用程序！</string>
   <string name="BatteryBrightness100">强制 100%</string>
@@ -1135,4 +1135,18 @@ attribution, please contact opensource@kishonti.net.
   <string name="VSYNC_MAXED">取得了最高分数！（整个测试过程均达到垂直同步）</string>
   <string name="vulkan">Vulkan</string>
   <string name="vulkan_5_high_4k_desc">阿兹特克遗迹是我们的跨 API 游戏化测试，适用于大多数现代图形 API。它在延迟渲染的基础上实现实时的全局光照，并结合基于物理的着色。它使用了多种常见的渲染算法，例如遮挡剔除、动态级联阴影，以及动态模糊、屏幕空间环境光遮蔽、景深等高级后处理效果。高画质版本在普通画质的基础上增加了粒子模拟，并提供更高质量的光照和效果。若要了解您的设备在原生分辨率下的性能表现，请运行“屏上”测试。若要将您的设备与其他设备的测试分数进行比较，请运行“离屏” 测试（检验设备在 4K 或 1440p 分辨率下的性能表现）。</string>
+  <string name="DesktopSelectApi">选择图形 API</string>
+  <string name="DesktopSelectDevice">选择设备</string>
+  <string name="DesktopConfirm">确定</string>
+  <string name="DesktopSelectApiDevice">选择图形 API 和设备</string>
+  <string name="DesktopCores">物理核心数：%1，逻辑处理器数：%2</string>
+  <string name="DesktopBuild">系统内部版本：%1</string>
+  <string name="DesktopConnected">已连接电源</string>
+  <string name="DesktopDisconnected">使用电池供电</string>
+  <string name="DesktopUnknown">未知</string>
+  <string name="DesktopOS">操作系统</string>
+  <string name="DesktopDevice">%1 设备</string>
+  <string name="DesktopCameraName">摄像头名称</string>
+  <string name="DesktopCameraType">摄像头类型</string>
+  <string name="DesktopCamera">摄像头</string>
 </resources>
