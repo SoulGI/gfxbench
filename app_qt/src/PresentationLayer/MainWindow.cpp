@@ -14,6 +14,8 @@
 #include "ng/log.h"
 
 #include <QCloseEvent>
+#include <QToolButton>
+#include <QPixmap>
 #include <QDateTime>
 #include <QDesktopWidget>
 
@@ -34,12 +36,22 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
     addAction(ui->quitAction);
 
-    if (devicePixelRatio() > 1.0) {
-        ui->homeButton->setStyleSheet(getRetinaCSS("home"));
-        ui->resultsButton->setStyleSheet(getRetinaCSS("results"));
-        ui->compareButton->setStyleSheet(getRetinaCSS("compare"));
-        ui->infoButton->setStyleSheet(getRetinaCSS("info"));
-        ui->settingsButton->setStyleSheet(getRetinaCSS("settings"));
+    // GFXBench uses a text-under-icon tool button. Other product forms
+    // still use their own styled push buttons.
+    for (QToolButton *button : ui->menu->findChildren<QToolButton*>()) {
+        const QString name = button->objectName().section("Button", 0, 0);
+        QIcon icon;
+        for (int active = 0; active <= 1; ++active) {
+            const QString state = active ? "active" : "base";
+            const QPixmap tile(QString(":/retina_%1_%2.png").arg(name, state));
+            // The legacy 160x158 tiles reserve the bottom area for text.
+            const QPixmap glyph = tile.copy(44, 25, 72, 72);
+            const QIcon::State check = active ? QIcon::On : QIcon::Off;
+            icon.addPixmap(glyph, QIcon::Normal, check);
+            icon.addPixmap(glyph, QIcon::Active, check);
+        }
+        button->setIcon(icon);
+        button->setCursor(Qt::PointingHandCursor);
     }
 
     m_splash = new SplashScreen();
@@ -61,7 +73,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	m_optionsPage = new OptionsPage(this);
 	m_pageList[ui->settingsButton] = m_optionsPage;
 
-	foreach(QPushButton* button, m_pageList.keys())
+	foreach(QAbstractButton* button, m_pageList.keys())
 	{
 		m_pageList[button]->hide();
 		//change view on menu changing
@@ -364,11 +376,11 @@ void MainWindow::closeEvent(QCloseEvent *event)
 void MainWindow::menuButtonClicked()
 {
 	QWidget* oldWidget = m_pageList[m_activeButton];
-	QPushButton *senderButton = (QPushButton*)sender();
+	QAbstractButton *senderButton = (QAbstractButton*)sender();
 	if(senderButton != m_activeButton)
 	{
 		senderButton->setChecked(true);
-		foreach(QPushButton* button, m_buttonList)
+		foreach(QAbstractButton* button, m_buttonList)
 		{
 			if(button != senderButton)
 				button->setChecked(false);
@@ -404,22 +416,4 @@ void MainWindow::onScreenResized(int screen)
         return;
     resize(target);
     move(work.center() - rect().center());
-}
-
-
-
-QString MainWindow::getRetinaCSS(const QString &buttonName)
-{
-    QString css =
-    "QPushButton#<button>Button \
-    { \
-    border-image: url(:/retina_<button>_base.png) 0 0 0 0 stretch stretch; \
-    } \
-    \
-    QPushButton#<button>Button:checked \
-    { \
-    border-image: url(:/retina_<button>_active.png) 0 0 0 0 stretch stretch; \
-    }";
-    css.replace("<button>", buttonName);
-    return css;
 }

@@ -23,7 +23,7 @@
 #include "benchmarkservice.h"
 
 #include <QMainWindow>
-#include <QPushButton>
+#include <QAbstractButton>
 #include <QScopedPointer>
 #include <QThread>
 
@@ -81,11 +81,9 @@ namespace QtUI
         QThread* m_backgroundThread;
         bool m_isQuitting;
 
-        QString getRetinaCSS(const QString &buttonName);
-
-		QList<QPushButton*> m_buttonList;
-		QMap<QPushButton*, QWidget*> m_pageList;
-		QPushButton *m_activeButton;
+		QList<QAbstractButton*> m_buttonList;
+		QMap<QAbstractButton*, QWidget*> m_pageList;
+		QAbstractButton *m_activeButton;
         QDesktopWidget *m_desktop;
 		ApiSelector *m_apiSelector;
 

@@ -41,76 +41,18 @@ QWidget#resultNameLabel {
 	color: #666;
 }
 
-QPushButton#homeButton,#resultsButton,#compareButton,#infoButton, #settingsButton
-{
-	border: solid black;
-	border-width: 1px 0px 0px 1px;
-	color: #fff;
-	font-size: 10px;
-	font-weight: normal;
-	text-align: bottom;
-	padding: 0px 2px 5px 2px;
+QWidget#menu QToolButton {
+    background: #342f27;
+    color: white;
+    font-size: 13px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    padding: 4px 10px;
 }
-
-QPushButton#homeButton
-{
-	border-image: url(:/home_base.png) 0 0 0 0 stretch stretch;
-}
-
-QPushButton#homeButton:checked
-{
-	color: #342f27;
-	border-image: url(:/home_active.png) 0 0 0 0 stretch stretch;
-	border-width: 0px 0px 0px 0px;
-}
-
-QPushButton#resultsButton
-{
-	border-image: url(:/results_base.png) 0 0 0 0 stretch stretch;
-}
-
-QPushButton#resultsButton:checked
-{
-	border-image: url(:/results_active.png) 0 0 0 1 stretch stretch;
-	border-width: 0px 0px 0px 1px;
-	color: #342f27;
-}
-QPushButton#compareButton
-{
-	border-image: url(:/compare_base.png) 0 0 0 0 stretch stretch;
-}
-
-QPushButton#compareButton:checked
-{
-	border-image: url(:/compare_active.png) 0 0 0 1 stretch stretch;
-	border-width: 0px 0px 0px 1px;
-	color: #342f27;
-}
-
-QPushButton#infoButton
-{
-	border-image: url(:/info_base.png) 0 0 0 0 stretch stretch;
-}
-
-QPushButton#infoButton:checked
-{
-	border-image: url(:/info_active.png) 0 0 0 1 stretch stretch;
-	border-width: 0px 0px 0px 1px;
-	color: #342f27;
-}
-
-QPushButton#settingsButton
-{
-	border-image: url(:/settings_base.png) 1 1 0 1 stretch stretch;
-	border-width: 1px 1px 0px 1px;
-	color: #fff;
-}
-
-QPushButton#settingsButton:checked
-{
-	border-image: url(:/settings_active.png) 0 0 0 1 stretch stretch;
-	border-width: 0px 0px 0px 1px;
-	color: #342f27;
+QWidget#menu QToolButton:checked { background: #54abe7; color: #342f27; }
+QWidget#menu QToolButton:hover { border-bottom-color: #54abe7; }
+QWidget#menu QToolButton:focus, QWidget#menu QToolButton:pressed {
+    border-bottom-color: white;
 }
 </string>
   </property>
@@ -184,7 +126,7 @@ QPushButton#settingsButton:checked
       <property name="maximumSize">
        <size>
         <width>16777215</width>
-        <height>80</height>
+        <height>72</height>
        </size>
       </property>
       <property name="styleSheet">
@@ -220,17 +162,17 @@ QPushButton#settingsButton:checked
         </spacer>
        </item>
        <item>
-        <widget class="QPushButton" name="homeButton">
+        <widget class="QToolButton" name="homeButton">
          <property name="minimumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="styleSheet">
@@ -251,23 +193,23 @@ QPushButton#settingsButton:checked
          <property name="checked">
           <bool>true</bool>
          </property>
-         <property name="flat">
-          <bool>true</bool>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="resultsButton">
+        <widget class="QToolButton" name="resultsButton">
          <property name="minimumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="styleSheet">
@@ -288,23 +230,23 @@ QPushButton#settingsButton:checked
          <property name="checked">
           <bool>false</bool>
          </property>
-         <property name="flat">
-          <bool>true</bool>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="compareButton">
+        <widget class="QToolButton" name="compareButton">
          <property name="minimumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="styleSheet">
@@ -325,23 +267,23 @@ QPushButton#settingsButton:checked
          <property name="checked">
           <bool>false</bool>
          </property>
-         <property name="flat">
-          <bool>true</bool>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="infoButton">
+        <widget class="QToolButton" name="infoButton">
          <property name="minimumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="styleSheet">
@@ -362,23 +304,23 @@ QPushButton#settingsButton:checked
          <property name="checked">
           <bool>false</bool>
          </property>
-         <property name="flat">
-          <bool>true</bool>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="settingsButton">
+        <widget class="QToolButton" name="settingsButton">
          <property name="minimumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>80</width>
-           <height>80</height>
+           <width>96</width>
+           <height>72</height>
           </size>
          </property>
          <property name="styleSheet">
@@ -399,8 +341,8 @@ QPushButton#settingsButton:checked
          <property name="checked">
           <bool>false</bool>
          </property>
-         <property name="flat">
-          <bool>true</bool>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonTextUnderIcon</enum>
          </property>
         </widget>
        </item>
