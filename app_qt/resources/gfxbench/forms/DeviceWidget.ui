@@ -32,7 +32,7 @@
    <string notr="true">
 QWidget
 {
-	background-color: #fff;
+    background-color: transparent;
 }
 
 QWidget#contentWidget
@@ -61,24 +61,25 @@ QLabel#imageLabel {
 	border-image: url(:/cpu.png) 0 0 0 0 stretch stretch;
 }
 
-QWidget#verticalSpace {
-	background-color: #dddddd;
+QRadioButton {
+    padding: 0px;
+    spacing: 0px;
 }
-
-QRadioButton::indicator:unchecked {
-	max-width: 22px; min-width: 22px;
-	max-height: 22px; min-height: 22px;
-    border-image: url(:/checkbox_uncheck.png) 0 0 0 0 stretch stretch;
- }
-
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 10px;
+    border: 2px solid #8699aa;
+    background-color: white;
+}
 QRadioButton::indicator:checked {
-	max-width: 22px; min-width: 22px;
-	max-height: 22px; min-height: 22px;
-    border-image: url(:/checkbox_check.png) 0 0 0 0 stretch stretch;
- }
-
-
-
+    width: 10px;
+    height: 10px;
+    border: 5px solid #247cb5;
+}
+QRadioButton::indicator:hover, QRadioButton::indicator:focus {
+    border-color: #143b55;
+}
 </string>
   </property>
   <property name="selectColor" stdset="0">
@@ -126,7 +127,7 @@ QRadioButton::indicator:checked {
        <height>16777215</height>
       </size>
      </property>
-     <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,0,1">
+     <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,0">
       <property name="spacing">
        <number>0</number>
       </property>
@@ -149,7 +150,7 @@ QRadioButton::indicator:checked {
           <number>5</number>
          </property>
          <property name="leftMargin">
-          <number>5</number>
+          <number>14</number>
          </property>
          <property name="topMargin">
           <number>5</number>
@@ -185,7 +186,7 @@ QRadioButton::indicator:checked {
          <item>
           <widget class="QLabel" name="deviceNameLabel">
            <property name="text">
-            <string>Unknown device</string>
+            <string/>
            </property>
            <property name="wordWrap">
             <bool>true</bool>
@@ -193,22 +194,6 @@ QRadioButton::indicator:checked {
           </widget>
          </item>
         </layout>
-       </widget>
-      </item>
-      <item>
-       <widget class="QWidget" name="verticalSpace" native="true">
-        <property name="minimumSize">
-         <size>
-          <width>1</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>1</width>
-          <height>16777215</height>
-         </size>
-        </property>
        </widget>
       </item>
       <item>
@@ -224,24 +209,11 @@ QRadioButton::indicator:checked {
           <number>0</number>
          </property>
          <property name="rightMargin">
-          <number>0</number>
+          <number>14</number>
          </property>
          <property name="bottomMargin">
           <number>0</number>
          </property>
-         <item>
-          <spacer name="horizontalSpacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
          <item>
           <widget class="QRadioButton" name="radioButton">
            <property name="sizePolicy">
@@ -252,14 +224,14 @@ QRadioButton::indicator:checked {
            </property>
            <property name="minimumSize">
             <size>
-             <width>22</width>
-             <height>22</height>
+             <width>26</width>
+             <height>26</height>
             </size>
            </property>
            <property name="maximumSize">
             <size>
-             <width>22</width>
-             <height>22</height>
+             <width>26</width>
+             <height>26</height>
             </size>
            </property>
            <property name="text">
@@ -279,7 +251,7 @@ QRadioButton::indicator:checked {
          <item>
           <widget class="QLabel" name="commentLabel">
            <property name="text">
-            <string>Comment</string>
+            <string/>
            </property>
            <property name="alignment">
             <set>Qt::AlignCenter</set>
@@ -288,19 +260,6 @@ QRadioButton::indicator:checked {
             <bool>true</bool>
            </property>
           </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_2">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
          </item>
         </layout>
        </widget>

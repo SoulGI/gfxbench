@@ -5,7 +5,8 @@
  */
 #include "DeviceWidget.h"
 #include <QMouseEvent>
-#include <QDebug>
+#include <QResizeEvent>
+#include <QFontMetrics>
 #include "Dictionary.h"
 
 using namespace QtUI;
@@ -26,18 +27,14 @@ DeviceWidget::DeviceWidget(QWidget *parent) : QWidget(parent)
             border-image: url(:/retina_cpu.png) 0 0 0 0 stretch stretch; \
         }";
         ui.imageLabel->setStyleSheet(chip);
-        QString radio =
-        "QRadioButton::indicator:unchecked { \
-            border-image: url(:/retina_checkbox_uncheck.png) 0 0 0 0 stretch stretch; \
-        } \
-        \
-        QRadioButton::indicator:checked { \
-        \
-            border-image: url(:/retina_checkbox_check.png) 0 0 0 0 stretch stretch; \
-        }";
-        ui.radioButton->setStyleSheet(radio);
-
     }
+    ui.commentLabel->hide();
+    ui.deviceNameLabel->installEventFilter(this);
+    ui.deviceNameLabel->setTextFormat(Qt::PlainText);
+    ui.deviceNameLabel->setWordWrap(false);
+    ui.deviceNameLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    ui.radioButton->setCursor(Qt::PointingHandCursor);
+    setCursor(Qt::PointingHandCursor);
 
 	connect(ui.radioButton, SIGNAL(toggled(bool)), this, SLOT(onRadioButtonToggled(bool)));
 }
@@ -52,32 +49,28 @@ void DeviceWidget::setModelIndex(const QModelIndex& modelIndex)
     m_modelIndex = modelIndex;
 }
 
+bool DeviceWidget::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == ui.deviceNameLabel && (event->type() == QEvent::Resize || event->type() == QEvent::FontChange))
+        updateDeviceName();
+    return QWidget::eventFilter(watched, event);
+}
+
 void DeviceWidget::mousePressEvent(QMouseEvent *event)
 {
-	if(event->button() == Qt::LeftButton)
-    {
-        int line = ui.verticalSpace->width();
-        QRect checkRect = QRect(QPoint(ui.titleWidget->width() + line, 0), ui.checkWidget->size());
-
-        if(checkRect.contains(event->pos()))
-        {
-            m_pressed = ui.checkWidget;
-        }
-    }
+    m_pressed = event->button() == Qt::LeftButton;
+    if (!m_pressed)
+        QWidget::mousePressEvent(event);
 }
 
 void DeviceWidget::mouseReleaseEvent(QMouseEvent *event)
 {
-	if(event->button() == Qt::LeftButton)
-    {
-        int line = ui.verticalSpace->width();
-        QRect checkRect = QRect(QPoint(ui.titleWidget->width() + line, 0), ui.checkWidget->size());
-
-        if(checkRect.contains(event->pos()) && m_pressed == ui.checkWidget)
-        {
-            this->ui.radioButton->click();
-        }
-    }
+    const bool activate = m_pressed && event->button() == Qt::LeftButton && rect().contains(event->pos());
+    m_pressed = false;
+    if (activate)
+        ui.radioButton->click();
+    else
+        QWidget::mouseReleaseEvent(event);
 }
 
 void DeviceWidget::onRadioButtonToggled(bool checked)
@@ -122,25 +115,8 @@ void DeviceWidget::setChecked(bool set)
     ui.radioButton->blockSignals(true);
     ui.radioButton->setChecked(set);
     ui.radioButton->blockSignals(false);
-    QString widget = QString("QWidget#checkWidget { background-color: %1 }");
-    QString radio = " \
-    QRadioButton::indicator:unchecked { \
-        background-color: %1; \
-        border-image: url(:/retina_checkbox_uncheck.png) 0 0 0 0 stretch stretch; \
-    } \
-    \
-    QRadioButton::indicator:checked { \
-        background-color: %1; \
-        border-image: url(:/retina_checkbox_check.png) 0 0 0 0 stretch stretch; \
-    }";
-	if(set)
-    {
-		ui.checkWidget->setStyleSheet(widget.arg(property("selectColor").toString()));
-        ui.radioButton->setStyleSheet(radio.arg(property("selectColor").toString()));
-    } else {
-        ui.checkWidget->setStyleSheet(widget.arg(property("unselectColor").toString()));
-        ui.radioButton->setStyleSheet(radio.arg(property("unselectColor").toString()));
-    }
+    const QString color = property(set ? "selectColor" : "unselectColor").toString();
+    ui.contentWidget->setStyleSheet(QString("QWidget#contentWidget { background-color: %1; }").arg(color));
 }
 
 bool DeviceWidget::isChecked()
@@ -186,6 +162,10 @@ void DeviceWidget::setDeviceType(const std::string &type)
     {
         pic.append("config_soc");
     }
+    const bool hasIcon = !pic.isEmpty() && pic != "retina_";
+    ui.imageLabel->setVisible(hasIcon);
+    if (!hasIcon)
+        return;
     pic.append(".png");
     QString css = chip.arg(pic);
     ui.imageLabel->setStyleSheet(css);
@@ -193,8 +173,16 @@ void DeviceWidget::setDeviceType(const std::string &type)
 
 void DeviceWidget::setDeviceName(const std::string &name)
 {
-    ui.deviceNameLabel->setText(name.c_str());
-	m_deviceText.fromStdString(name);
+    m_deviceText = QString::fromStdString(name);
+    ui.deviceNameLabel->setToolTip(m_deviceText);
+    ui.radioButton->setAccessibleName(m_deviceText);
+    updateDeviceName();
+}
+
+void DeviceWidget::updateDeviceName()
+{
+    QLabel *label = ui.deviceNameLabel;
+    label->setText(label->fontMetrics().elidedText(m_deviceText, Qt::ElideMiddle, label->contentsRect().width()));
 }
 
 void DeviceWidget::setComment(const std::string &comment)

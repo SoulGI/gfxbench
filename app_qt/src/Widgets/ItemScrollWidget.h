@@ -70,6 +70,7 @@ public:
 	virtual ~DeviceSelectorScrollWidget();
 
 	void modelReset() override;
+    QSize sizeHint() const override;
 	std::vector<std::string> allRenderApi();
 	std::vector<std::string> allComputeApi();
 	void setApiCollectedCallback(IDeviceSelectorCallBack* callback) { m_callback = callback; }

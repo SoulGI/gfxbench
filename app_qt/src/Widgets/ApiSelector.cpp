@@ -6,7 +6,8 @@
 #include "ApiSelector.h"
 #include "ApiModel.h"
 #include "ui_ApiSelector.h"
-#include "DeviceWidget.h"
+#include "Dictionary.h"
+#include <QLabel>
 
 #include <MainWindow.h>
 
@@ -28,23 +29,21 @@ ApiSelector::ApiSelector(BenchmarkService* benchMarkService, QtUI::MainWindow *m
 {
     ui->setupUi(this);
 
-	// setup layout
-	QLabel *apiLabel = new QLabel("Select API");
-	QLabel *deviceLabel = new QLabel("Select Device");
+    m_apiLabel = new QLabel(this);
+    m_deviceLabel = new QLabel(this);
+    for (QLabel *label : {m_apiLabel, m_deviceLabel}) {
+        label->setStyleSheet("color: #2a5674; font-size: 15px; font-weight: bold;");
+        label->setWordWrap(true);
+    }
+    m_deviceLabel->setContentsMargins(0, 6, 0, 0);
+    m_scrollWidget = new DeviceSelectorScrollWidget(this);
+    m_apiscrollWidget = new DeviceSelectorScrollWidget(this);
+    layout()->addWidget(m_apiLabel);
+    layout()->addWidget(m_apiscrollWidget);
+    layout()->addWidget(m_deviceLabel);
+    layout()->addWidget(m_scrollWidget);
+    localize();
 
-	apiLabel->setStyleSheet("color: #727272; font-size: 15px; font-weight: bold;");
-	deviceLabel->setStyleSheet("color: #727272; font-size: 15px; font-weight: bold;");
-
-	m_scrollWidget = new DeviceSelectorScrollWidget(this);
-	m_apiscrollWidget = new DeviceSelectorScrollWidget(this);
-
-	layout()->addWidget(apiLabel);
-	layout()->addWidget(m_apiscrollWidget);
-	layout()->addWidget(deviceLabel);
-	layout()->addWidget(m_scrollWidget);
-
-	setFixedWidth(700);
-    
     m_fixRenderApi = tfw::ApiDefinition::NOT_DEFINED;
 }
 
@@ -57,28 +56,22 @@ ApiSelector::~ApiSelector()
 	Public functions
 --------------------------------------------------------------------*/
 
+void ApiSelector::localize()
+{
+    m_apiLabel->setText(QtUI::dict("DesktopSelectApi"));
+    m_deviceLabel->setText(QtUI::dict("DesktopSelectDevice"));
+    m_apiscrollWidget->setAccessibleName(m_apiLabel->text());
+    m_scrollWidget->setAccessibleName(m_deviceLabel->text());
+}
+
 void ApiSelector::onShow()
 {
-	QWidget *parent = dynamic_cast<QWidget*>(this->parent());
-	if (parent)
-	{
-		setFixedWidth(700);
-		parent->setFixedWidth(700);
-	}
-	this->show();
+    show();
 }
 
 void ApiSelector::setModel(QAbstractItemModel *model)
 {
-	m_scrollWidget->setModel(model);
-
-	QWidget *parent = dynamic_cast<QWidget*>(this->parent());
-	if (parent)
-	{
-		m_origParentGeometry = parent->geometry();
-		parent->setFixedWidth(700);
-	}
-	
+    m_scrollWidget->setModel(model);
 	m_scrollWidget->setApiCollectedCallback(this);
 	connect(model, SIGNAL(dataChanged(const QModelIndex &, const QModelIndex &)), this, SLOT(dataChanged(const QModelIndex&, const QModelIndex&)));
 	connect(model, SIGNAL(modelReset()), this, SLOT(modelReset()));
@@ -87,21 +80,6 @@ void ApiSelector::setModel(QAbstractItemModel *model)
 QString ApiSelector::getApiAndDevice()
 {
 	return "";
-}
-
-/*--------------------------------------------------------------------
-Public functions :: QWidget overrides 
---------------------------------------------------------------------*/
-void ApiSelector::closeEvent(QCloseEvent* event)
-{
-	setFixedWidth(10);
-	this->hide();
-	QWidget *parent = dynamic_cast<QWidget*>(this->parent());
-	if (parent)
-	{
-		parent->setFixedWidth(m_origParentGeometry.width());
-	}
-	QWidget::closeEvent(event);
 }
 
 void ApiSelector::dataChanged(const QModelIndex &topleft, const QModelIndex &bottomRight)

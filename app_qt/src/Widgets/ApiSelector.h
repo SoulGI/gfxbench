@@ -25,6 +25,7 @@ class ApiSelector;
 }
 
 class ApiModel;
+class QLabel;
 
 class ApiSelector : public QWidget , public IDeviceSelectorCallBack
 {
@@ -35,7 +36,7 @@ public:
     ~ApiSelector();
 
 	void setModel(QAbstractItemModel *model);
-	void closeEvent(QCloseEvent* event) override;
+	void localize();
 	void setFixRenderApi(tfw::ApiDefinition::Type renderApi);
 	void onShow();
 	void onApiCollected() override;
@@ -56,7 +57,8 @@ private:
 	DeviceSelectorScrollWidget *m_scrollWidget;
 	DeviceSelectorScrollWidget *m_apiscrollWidget;
 	ApiModel *m_apimodel;
-	QRect m_origParentGeometry;
+	QLabel *m_apiLabel;
+	QLabel *m_deviceLabel;
 	QTimer m_timer;
 	tfw::ApiDefinition::Type m_fixRenderApi;
 };

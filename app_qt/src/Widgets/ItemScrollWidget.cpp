@@ -18,6 +18,7 @@
 #include <iostream>
 
 #include "ui_ScrollWidget.h"
+#include <QScrollBar>
 #include "ng/log.h"
 
 ItemScrollWidget::ItemScrollWidget(QWidget* parent):
@@ -366,8 +367,20 @@ DeviceSelectorScrollWidget inhertited from ItemScroll widget
 DeviceSelectorScrollWidget::DeviceSelectorScrollWidget(QWidget *parent)
 	: ItemScrollWidget(parent), m_callback(nullptr)
 {
-	ui->scrollAreaWidgetContents->setStyleSheet("border-width: 1px;");
-	ui->scrollAreaWidgetContents->layout()->setMargin(2);
+    ui->scrollAreaWidgetContents->setStyleSheet("QWidget#scrollAreaWidgetContents { border: none; }");
+    ui->scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    verticalScrollBar()->setStyleSheet("QScrollBar::handle:vertical { min-height: 20px; }");
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Maximum);
+    setMinimumHeight(54);
+}
+
+QSize DeviceSelectorScrollWidget::sizeHint() const
+{
+    // Let short lists hug their rows; QScrollArea handles constrained windows.
+    int height = 0;
+    for (QWidget *row : m_widgets)
+        height += qMax(row->minimumHeight(), row->sizeHint().height());
+    return QSize(520, qMax(minimumHeight(), height));
 }
 
 DeviceSelectorScrollWidget::~DeviceSelectorScrollWidget()
@@ -383,7 +396,6 @@ void DeviceSelectorScrollWidget::modelReset()
 	if (m_model == NULL)
 		return;
 	clear();
-	int rowIndex = 0;
 	for (int i = 0; i < m_model->rowCount(); ++i) {
 		QModelIndex index = m_model->index(i, 0);
 		if (index.data(Kishonti::DeviceRole).toBool()) {
@@ -403,9 +415,9 @@ void DeviceSelectorScrollWidget::modelReset()
 
 			DeviceWidget *widget = createDeviceWidget(index);
 			addWidget(widget);
-			rowIndex++;
 		}
 	}
+    updateGeometry();
 	if (m_callback && !m_apis.empty())
 	{
 		m_callback->onApiCollected();

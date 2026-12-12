@@ -30,6 +30,7 @@ HomePage::HomePage(QWidget *parent):
 	m_apiSelectorShown(true)
 {
 	ui.setupUi(this);
+    ui.apiSelectorContent->hide();
     
     if (devicePixelRatio() > 1.0)
     {
@@ -94,7 +95,9 @@ void HomePage::setApiSelector(ApiSelector *apiselector)
 	m_apiselector->setParent(ui.apiSelectorContent);
 	ui.apiSelectorContent->layout()->addWidget(m_apiselector);
 	m_apiselector->setModel(&mConcatProxyModel);
+	ui.apiSelectorContent->show();
 	m_apiselector->show();
+    localize();
 	connect(ui.apiSelectButton, SIGNAL(clicked()), this, SLOT(onApiSelectorClicked()));
 }
 
@@ -116,8 +119,13 @@ void HomePage::localize()
             ui.versionLabel->setText(QApplication::applicationVersion());
         }
     };
-    ui.startButton->setText(dict("StartAll"));
-    ui.selectButton->setText(dict("SelectTests"));
+    const bool choosingTests = !ui.testSelectionPanel->isHidden();
+    ui.startButton->setText(choosingTests ? dict("Start") : dict("StartAll"));
+    ui.selectButton->setText(choosingTests ? dict("Close") : dict("SelectTests"));
+    ui.apiSelectButton->setText(m_apiSelectorShown ? dict("DesktopConfirm") : dict("DesktopSelectApiDevice"));
+    if (m_apiselector) {
+        m_apiselector->localize();
+    }
     ui.selectorCloseButton->setText(dict("Close"));
     ui.selectorStartButton->setText(dict("Start"));
     ui.selectorTitleLabel->setText(dict("SelectTests"));
@@ -237,17 +245,17 @@ void HomePage::onApiSelectorClicked()
 {
 	if (m_apiSelectorShown)
 	{
-		m_apiselector->close();
+		m_apiselector->hide();
 		ui.apiSelectorContent->hide();
 		ui.buttonsWidget->show();
-		ui.apiSelectButton->setText("Select API and device");
+		ui.apiSelectButton->setText(dict("DesktopSelectApiDevice"));
 		m_apiSelectorShown = false;
 	}
 	else
 	{
 		ui.buttonsWidget->hide();
 		m_apiselector->onShow();
-		ui.apiSelectButton->setText("Ok");
+		ui.apiSelectButton->setText(dict("DesktopConfirm"));
 		ui.apiSelectorContent->show();
 		m_apiSelectorShown = true;
 	}

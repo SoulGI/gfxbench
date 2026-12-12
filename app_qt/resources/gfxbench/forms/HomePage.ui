@@ -89,7 +89,7 @@ QLabel#selectorTitleLabel
 QPushButton#selectorCloseButton,#selectorStartButton {
 	background-color: #2a5674;
 	border: none;
-	min-width: 70px; max-width: 70px;
+	min-width: 70px; padding: 0 6px;
 	color: #fff;
 	font-weight: normal;
 	font-size: 16px;
@@ -165,7 +165,7 @@ QPushButton#selectorStartButton:disabled
           <verstretch>0</verstretch>
          </sizepolicy>
         </property>
-        <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="0,1,0">
          <property name="spacing">
           <number>0</number>
          </property>
@@ -195,10 +195,14 @@ QPushButton#selectorStartButton:disabled
           </spacer>
          </item>
          <item>
-          <layout class="QVBoxLayout" name="verticalLayout">
-           <property name="spacing">
-            <number>0</number>
-           </property>
+          <widget class="QWidget" name="homeActions" native="true">
+           <property name="maximumSize"><size><width>820</width><height>16777215</height></size></property>
+           <layout class="QVBoxLayout" name="verticalLayout">
+           <property name="spacing"><number>10</number></property>
+           <property name="leftMargin"><number>16</number></property>
+           <property name="topMargin"><number>8</number></property>
+           <property name="rightMargin"><number>16</number></property>
+           <property name="bottomMargin"><number>8</number></property>
            <item>
             <spacer name="verticalSpacer">
              <property name="orientation">
@@ -209,14 +213,15 @@ QPushButton#selectorStartButton:disabled
              </property>
              <property name="sizeHint" stdset="0">
               <size>
-               <width>347</width>
-               <height>110</height>
+               <width>0</width>
+               <height>0</height>
               </size>
              </property>
             </spacer>
            </item>
-           <item>
+           <item alignment="Qt::AlignHCenter">
             <widget class="QWidget" name="buttonsWidget" native="true">
+             <property name="maximumSize"><size><width>350</width><height>388</height></size></property>
              <property name="sizePolicy">
               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
                <horstretch>0</horstretch>
@@ -273,7 +278,7 @@ QPushButton#startButton:pressed
 </string>
               </property>
               <property name="text">
-               <string>Start all</string>
+               <string/>
               </property>
               <property name="iconSize">
                <size>
@@ -333,7 +338,7 @@ QPushButton#selectButton:pressed
 }</string>
               </property>
               <property name="text">
-               <string>Test select</string>
+               <string/>
               </property>
               <property name="iconSize">
                <size>
@@ -412,18 +417,7 @@ QPushButton#selectButton:pressed
            </item>
            <item>
             <widget class="QFrame" name="apiSelectorContent">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>100</height>
-              </size>
-             </property>
-             <property name="frameShape">
-              <enum>QFrame::StyledPanel</enum>
-             </property>
-             <property name="frameShadow">
-              <enum>QFrame::Raised</enum>
-             </property>
+             <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
              <layout class="QVBoxLayout" name="verticalLayout_3">
               <property name="spacing">
                <number>0</number>
@@ -444,6 +438,32 @@ QPushButton#selectButton:pressed
             </widget>
            </item>
            <item>
+            <widget class="QPushButton" name="apiSelectButton">
+             <property name="styleSheet">
+              <string notr="true">QPushButton {
+    background-color: #247cb5;
+    border: none;
+    border-radius: 5px;
+    min-height: 42px;
+    font-size: 16px;
+    color: #ffffff;
+}
+QPushButton:hover { background-color: #206b9e; }
+QPushButton:pressed { background-color: #195982; }
+QPushButton:focus { border: 2px solid #143b55; }
+</string>
+             </property>
+             <property name="text"><string/></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="versionLabel">
+             <property name="styleSheet"><string notr="true">color: #617487; font-size: 13px;</string></property>
+             <property name="text"><string/></property>
+             <property name="alignment"><set>Qt::AlignCenter</set></property>
+            </widget>
+           </item>
+           <item>
             <spacer name="verticalSpacer_3">
              <property name="orientation">
               <enum>Qt::Vertical</enum>
@@ -453,45 +473,14 @@ QPushButton#selectButton:pressed
              </property>
              <property name="sizeHint" stdset="0">
               <size>
-               <width>347</width>
-               <height>100</height>
+               <width>0</width>
+               <height>0</height>
               </size>
              </property>
             </spacer>
            </item>
-           <item>
-            <widget class="QPushButton" name="apiSelectButton">
-             <property name="styleSheet">
-              <string notr="true">QPushButton {
-	background-color: #54abe7;
-	border: none;
-	min-height: 40px; max-height: 40px;
-	color: #ffffff;
-}
-</string>
-             </property>
-             <property name="text">
-              <string>Select</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="versionLabel">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>30</height>
-              </size>
-             </property>
-             <property name="text">
-              <string>Version</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
-             </property>
-            </widget>
-           </item>
-          </layout>
+           </layout>
+          </widget>
          </item>
          <item>
           <spacer name="horizontalSpacer_2">
@@ -572,7 +561,7 @@ QPushButton#selectButton:pressed
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Close</string>
+               <string/>
               </property>
               <property name="flat">
                <bool>false</bool>
@@ -595,7 +584,7 @@ QPushButton#selectButton:pressed
             <item>
              <widget class="QLabel" name="selectorTitleLabel">
               <property name="text">
-               <string>Select Test</string>
+               <string/>
               </property>
              </widget>
             </item>
@@ -621,7 +610,7 @@ QPushButton#selectButton:pressed
                </sizepolicy>
               </property>
               <property name="text">
-               <string>Start</string>
+               <string/>
               </property>
               <property name="flat">
                <bool>false</bool>

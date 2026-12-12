@@ -21,6 +21,7 @@ public:
     QModelIndex modelIndex() const;
     void setModelIndex(const QModelIndex& modelIndex);
     void setDeviceName(const std::string &name);
+    void updateDeviceName();
     void setDeviceType(const std::string &type);
     void setComment(const std::string &comment);
 	QRadioButton *radioButton() { return ui.radioButton; }
@@ -33,6 +34,7 @@ public:
 signals:
     void toggled(bool checked);
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void mousePressEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
 
@@ -42,8 +44,7 @@ private slots:
 private:
 	Ui::DeviceWidget ui;
 
-    QPoint oldPos;
-	QWidget *m_pressed;
+    bool m_pressed = false;
     double m_devicePixelRatio;
     QModelIndex m_modelIndex;
 	QString m_deviceText;
