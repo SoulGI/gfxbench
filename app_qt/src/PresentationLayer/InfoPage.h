@@ -13,6 +13,7 @@
 #include "benchmarkservice.h"
 
 #include <QWidget>
+#include <QStringList>
 
 
 
@@ -42,6 +43,9 @@ private:
 
 	Ui::InfoPage ui;
     InfoWidget* mInfoShown;
+    QStringList mRowKeys;
+    QByteArray mShownAttributes;
+    void showDetails(InfoWidget *row);
     BenchmarkService* mBenchmarkService;
     CursorListModel* mSystemInfoListModel;
     CursorListModel mAttributeListModel;

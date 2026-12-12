@@ -12,6 +12,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStringList>
+#include <QScrollBar>
+#include <QTimer>
 #include <cassert>
 
 
@@ -182,63 +184,111 @@ void InfoPage::localize()
 
 void InfoPage::onInfoClicked()
 {
-    InfoWidget* info = (InfoWidget*)sender();
-    if (info == mInfoShown) {
-        ui.detailPanel->setVisible(!ui.systemInfoDetailsScrollWidget->isVisible());
+    auto *row = qobject_cast<InfoWidget *>(sender());
+    if (!row) return;
+    if (row == mInfoShown) {
+        onDetailCloseButtonClicked();
         return;
     }
-
-    auto cursor = mBenchmarkService->getSystemInfoAttributes(info->modelIndex().data(Kishonti::RowIdRole).toLongLong());
-    mInfoShown = info; // setCursor emits modelReset synchronously.
-    mAttributeListModel.setCursor(cursor);
-    if(!ui.detailPanel->isVisible()) {
-        ui.detailPanel->setVisible(!ui.systemInfoDetailsScrollWidget->isVisible());
-    }
+    showDetails(row);
+    ui.systemInfoDetailsScrollWidget->verticalScrollBar()->setValue(0);
 }
 
-
+void InfoPage::showDetails(InfoWidget *row)
+{
+    const QModelIndex index = row->modelIndex();
+    mInfoShown = row; // setCursor emits modelReset synchronously.
+    mShownAttributes = index.data(Kishonti::AttributesRole).toByteArray();
+    mAttributeListModel.setCursor(mBenchmarkService->getSystemInfoAttributes(
+            index.data(Kishonti::RowIdRole).toLongLong()));
+    ui.detailPanel->show();
+}
 
 void InfoPage::onDetailCloseButtonClicked()
 {
-    ui.detailPanel->setVisible(!ui.systemInfoDetailsScrollWidget->isVisible());
+    mInfoShown = nullptr;
+    mShownAttributes.clear();
+    ui.detailPanel->hide();
+    mAttributeListModel.setCursor(nullptr);
 }
-
-
 
 void InfoPage::updateSystemInfo()
 {
-    mInfoShown = nullptr;
-    ui.detailPanel->hide();
-    mAttributeListModel.setCursor(nullptr);
-    ui.systemInfoScrollWidget->blockSignals(true);
-    ui.systemInfoScrollWidget->clear();
-
+    // Row IDs are positions, not hardware IDs. Match the device as well, so
+    // removing one GPU cannot silently select the next GPU in its place.
+    QStringList keys;
     for (int i = 0; i < mSystemInfoListModel->rowCount(); ++i) {
-        QModelIndex index = mSystemInfoListModel->index(i);
+        const QModelIndex index = mSystemInfoListModel->index(i);
+        const QString title = index.data().toString();
+        QString name = index.data(Kishonti::MajorRole).toString();
+        if (isCamera(title)) name = attributes(index).value("name").toString();
+        if (title.compare("battery", Qt::CaseInsensitive) == 0) name.clear();
+        keys << title + QChar(0x1f) + name;
+    }
+
+    auto *list = ui.systemInfoScrollWidget;
+    int selected = -1;
+    for (int i = 0; mInfoShown && i < list->count(); ++i) {
+        if (list->widgetAt(i) == mInfoShown) { selected = i; break; }
+    }
+    const bool rebuild = keys != mRowKeys;
+    int restore = selected;
+    const int leftPos = list->verticalScrollBar()->value();
+    const int rightPos = ui.systemInfoDetailsScrollWidget->verticalScrollBar()->value();
+    if (rebuild) {
+        if (selected >= 0) {
+            const QString key = mRowKeys.value(selected);
+            restore = keys.count(key) == 1 ? keys.indexOf(key) : -1;
+        }
+        mInfoShown = nullptr;
+        list->clear();
+        mRowKeys = keys;
+    }
+
+    // Battery polling notifies the entire model. Rebind fresh indices even
+    // after a model reset, without throwing away widgets or scroll positions.
+    InfoWidget *current = nullptr;
+    for (int i = 0; i < keys.size(); ++i) {
+        const QModelIndex index = mSystemInfoListModel->index(i);
         const QString title = index.data().toString();
         const bool compact = isCamera(title) || title == "features";
         const QJsonObject data = compact ? attributes(index) : QJsonObject();
-        InfoWidget *infoWidget = new InfoWidget(
-            isCamera(title) ? cameraTitle(data.value("type").toString()) : title,
-            qvariant_cast<QIcon>(index.data(Qt::DecorationRole)),
-            index.data(Kishonti::MajorRole).toString(),
-            index.data(Kishonti::MinorRole).toString(),
-            this);
-        infoWidget->setModelIndex(index);
-        bool success = QObject::connect(infoWidget, &InfoWidget::clicked,
-            this, &InfoPage::onInfoClicked);
-        assert(success);
-        Q_UNUSED(success);
-
-        localizeSummary(infoWidget);
-        infoWidget->showOpenArrow(index.flags().testFlag(Qt::ItemIsEnabled) || !data.isEmpty());
-        ui.systemInfoScrollWidget->addWidget(infoWidget);
+        InfoWidget *row;
+        if (rebuild) {
+            row = new InfoWidget(isCamera(title) ? cameraTitle(data.value("type").toString()) : title,
+                    qvariant_cast<QIcon>(index.data(Qt::DecorationRole)), QString(), QString(), this);
+            connect(row, &InfoWidget::clicked, this, &InfoPage::onInfoClicked);
+            list->addWidget(row);
+        } else {
+            row = static_cast<InfoWidget *>(list->widgetAt(i));
+        }
+        row->setModelIndex(index);
+        row->setMajorText(index.data(Kishonti::MajorRole).toString());
+        row->setMinorText(index.data(Kishonti::MinorRole).toString());
+        localizeSummary(row);
+        const bool available = index.flags().testFlag(Qt::ItemIsEnabled) || !data.isEmpty();
+        row->showOpenArrow(available);
+        if (i == restore && available) current = row;
     }
 
-    ui.systemInfoScrollWidget->blockSignals(false);
+    if (rebuild) {
+        QTimer::singleShot(0, this, [list, leftPos]() {
+            list->verticalScrollBar()->setValue(leftPos);
+        });
+    }
+    if (selected < 0) return;
+    if (!current) {
+        onDetailCloseButtonClicked();
+        return;
+    }
+    if (rebuild || current->modelIndex().data(Kishonti::AttributesRole).toByteArray() != mShownAttributes) {
+        showDetails(current);
+        QTimer::singleShot(0, this, [this, current, rightPos]() {
+            if (mInfoShown == current)
+                ui.systemInfoDetailsScrollWidget->verticalScrollBar()->setValue(rightPos);
+        });
+    }
 }
-
-
 
 void InfoPage::updateAttributes()
 {
