@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-build
+  group: windows-build-${{ github.ref_name }}
   cancel-in-progress: false
 
 env:
@@ -97,6 +97,14 @@ jobs:
           "QT_PLUGINS_DIR=C:/Qt/5.15.2/msvc2019_64/plugins" >> $env:GITHUB_ENV
           "C:/Qt/5.15.2/msvc2019_64/bin" >> $env:GITHUB_PATH
           & C:\Qt\5.15.2\msvc2019_64\bin\qmake.exe -query QT_VERSION
+
+      - name: Check desktop forms with Qt 5 uic
+        shell: pwsh
+        run: |
+          Get-ChildItem app_qt/resources/gfxbench/forms/*.ui | ForEach-Object {
+            uic.exe $_.FullName -o "$env:RUNNER_TEMP/ui_$($_.BaseName).h"
+            if ($LASTEXITCODE) { throw "Invalid Qt form: $($_.Name)" }
+          }
 
       - name: Install CUDA toolkit (cudaw includes cuda.h unconditionally)
         id: cuda
@@ -256,7 +264,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: gfxbench-windows
+          name: gfxbench-windows${{ github.ref_name == 'main_experimental' && '-experimental' || '' }}
           path: |
             artifact/*.zip
             artifact/ZIP_SHA256SUMS.txt
