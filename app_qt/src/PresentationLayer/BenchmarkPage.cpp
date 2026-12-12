@@ -238,8 +238,20 @@ void BenchmarkPage::prepareTest(
 
     QString testName = dict(testId);
     m_progressText = QString("%1 - %2%").arg(testName);
-    m_benchmarkService->loadTest(m_context.data(), width() * devicePixelRatio(),
-            height() * devicePixelRatio());
+    // Qt widget geometry is logical; the render target is in physical pixels.
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
+    RECT client = {};
+    if (GetClientRect(reinterpret_cast<HWND>(winId()), &client) &&
+            client.right > 0 && client.bottom > 0) {
+        m_benchmarkService->loadTest(m_context.data(), client.right, client.bottom);
+        return;
+    }
+    const qreal scale = devicePixelRatioF();
+#else
+    const qreal scale = devicePixelRatio();
+#endif
+    m_benchmarkService->loadTest(m_context.data(), qRound(width() * scale),
+            qRound(height() * scale));
 }
 
 

@@ -15,6 +15,8 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QFontDatabase>
+#include <QFontMetrics>
 #include <QGuiApplication>
 #include <QProxyStyle>
 #include <QSharedMemory>
@@ -281,8 +283,20 @@ int main(int argc, char *argv[])
 
     int resultCode;
     try {
+#if defined(Q_OS_WIN) && QT_VERSION >= QT_VERSION_CHECK(5, 6, 0)
+        QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+        QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+        QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
+                Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+#endif
+#endif
         QApplication application(argc, argv);
         initializeQt();
+        QFont uiFont = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
+        if (QFontMetrics(uiFont).height() < 17)
+            uiFont.setPixelSize(14);
+        application.setFont(uiFont);
         QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::DataLocation));
 
         /* Handle decimal points in ngrtl correctly. */

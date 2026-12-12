@@ -395,16 +395,15 @@ void MainWindow::menuButtonClicked()
 
 void MainWindow::onScreenResized(int screen)
 {
-    if (m_desktop->screenGeometry(screen).width() - 100 < width()) {
-        resize(m_desktop->screenGeometry(screen).width() - 100, height());
-    }
-    if (m_desktop->screenGeometry(screen).height() - 100 < height()) {
-        resize(width(), m_desktop->screenGeometry(screen).height() - 100);
-    }
-    int translateX = qRound((m_desktop->screenGeometry(screen).width()-width())*0.5);
-	int translateY = qRound((m_desktop->screenGeometry(screen).height()-height())*0.5);
-    resize(width(), height());
-    move(translateX, translateY);
+    if (isMaximized() || isFullScreen() ||
+            (isVisible() && m_desktop->screenNumber(this) != screen))
+        return;
+    const QRect work = m_desktop->availableGeometry(screen);
+    const QSize target = size().boundedTo(work.size() - QSize(32, 64));
+    if (isVisible() && work.contains(frameGeometry()))
+        return;
+    resize(target);
+    move(work.center() - rect().center());
 }
 
 

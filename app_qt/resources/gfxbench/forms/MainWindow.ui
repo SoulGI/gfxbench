@@ -12,8 +12,8 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>1000</width>
-    <height>600</height>
+    <width>800</width>
+    <height>520</height>
    </size>
   </property>
   <property name="maximumSize">
@@ -21,11 +21,6 @@
     <width>16777215</width>
     <height>16777215</height>
    </size>
-  </property>
-  <property name="font">
-   <font>
-    <family>Roboto</family>
-   </font>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
