@@ -9,11 +9,100 @@
 #include "InfoDetailWidget.h"
 #include "Dictionary.h"
 
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStringList>
 #include <cassert>
 
 
 
 using namespace QtUI;
+
+namespace {
+// SystemInfoItem exposes the full typed attributes as JSON even for compact rows.
+QJsonObject attributes(const QModelIndex &index)
+{
+    return QJsonDocument::fromJson(index.data(Kishonti::AttributesRole).toByteArray()).object();
+}
+
+bool isCamera(const QString &title)
+{
+    return title == "frontCamera" || title == "backCamera";
+}
+
+QString cameraTitle(const QString &type)
+{
+    if (type == "CAMERA_TYPE_FRONT") return "frontcamera";
+    if (type == "CAMERA_TYPE_BACK") return "backcamera";
+    return "DesktopCamera"; // DirectShow does not report orientation.
+}
+
+QString resolution(const QJsonObject &data, const QString &prefix)
+{
+    const int width = data.value(prefix + "WidthPixels").toInt();
+    const int height = data.value(prefix + "HeightPixels").toInt();
+    const double mp = data.value(prefix + "ResolutionMP").toDouble();
+    QString text;
+    if (width > 0 && height > 0)
+        text = QStringLiteral("%1 \u00d7 %2").arg(width).arg(height);
+    if (mp > 0) {
+        const QString size = QString::number(mp, 'g', 4) + " MP";
+        text = text.isEmpty() ? size : text + " (" + size + ")";
+    }
+    return text;
+}
+
+QString featureName(const QString &key)
+{
+    if (key == "wifi") return "Wi-Fi";
+    if (key == "bluetooth") return dict("FeatureBluetooth");
+    if (key == "accelerometer") return dict("FeatureAccelerometer");
+    if (key == "camera (face)") return dict("frontcamera");
+    return dict(key);
+}
+
+void localizeSummary(InfoWidget *row)
+{
+    row->localize();
+    const QModelIndex index = row->modelIndex();
+    const QString title = index.data().toString();
+    if (title == "os") {
+        const QString build = index.data(Kishonti::MinorRole).toString();
+        if (build.startsWith("OS Build "))
+            row->setMinorText(dict("DesktopBuild").arg(build.mid(9)));
+    } else if (title == "cpu") {
+        const QJsonObject data = attributes(index);
+        const int cores = data.value("cores").toInt(-1);
+        const int threads = data.value("threads").toInt(-1);
+        if (cores >= 0 || threads >= 0)
+            row->setMinorText(dict("DesktopCores").arg(cores < 0 ? dict("DesktopUnknown") : QString::number(cores),
+                                                       threads < 0 ? dict("DesktopUnknown") : QString::number(threads)));
+    } else if (title == "battery") {
+        const QJsonObject data = attributes(index);
+        const double level = data.value("level").toDouble(-1);
+        QStringList parts;
+        if (level >= 0 && level <= 1) parts << QString::number(level * 100, 'f', 1) + "%";
+        const int connected = data.value("isConnected").toInt(-1);
+        if (connected == 0 || connected == 1)
+            parts << dict(connected ? "DesktopConnected" : "DesktopDisconnected");
+        if (!parts.isEmpty()) row->setMinorText(parts.join(QStringLiteral(" \u00b7 ")));
+    } else if (isCamera(title)) {
+        const QJsonObject data = attributes(index);
+        const QString name = data.value("name").toString().trimmed();
+        row->setMajorText(name.isEmpty() ? dict("DesktopUnknown") : name);
+        const QString video = resolution(data, "video");
+        const QString picture = resolution(data, "picture");
+        if (!video.isEmpty()) row->setMinorText(dict("Camera_Video") + ": " + video);
+        else if (!picture.isEmpty()) row->setMinorText(dict("Camera_Picture") + ": " + picture);
+    } else if (title == "features") {
+        const QJsonObject data = attributes(index);
+        QStringList supported;
+        for (auto it = data.begin(); it != data.end(); ++it)
+            if (it.value().toInt() == 1) supported << featureName(it.key());
+        row->setMajorText(supported.isEmpty() ? dict("NotSupported") : supported.join(", "));
+    }
+}
+} // namespace
 
 
 
@@ -84,8 +173,9 @@ void InfoPage::localize()
     for(int i(0); i < ui.systemInfoScrollWidget->count(); i++)
     {
         InfoWidget *w = (InfoWidget*) ui.systemInfoScrollWidget->widgetAt(i);
-        w->localize();
+        localizeSummary(w);
     }
+    if (mInfoShown) updateAttributes();
 }
 
 
@@ -99,9 +189,8 @@ void InfoPage::onInfoClicked()
     }
 
     auto cursor = mBenchmarkService->getSystemInfoAttributes(info->modelIndex().data(Kishonti::RowIdRole).toLongLong());
+    mInfoShown = info; // setCursor emits modelReset synchronously.
     mAttributeListModel.setCursor(cursor);
-    ui.detailTitleLabel->setText(info->modelIndex().data(Qt::DisplayRole).toString());
-    mInfoShown = info;
     if(!ui.detailPanel->isVisible()) {
         ui.detailPanel->setVisible(!ui.systemInfoDetailsScrollWidget->isVisible());
     }
@@ -118,13 +207,19 @@ void InfoPage::onDetailCloseButtonClicked()
 
 void InfoPage::updateSystemInfo()
 {
+    mInfoShown = nullptr;
+    ui.detailPanel->hide();
+    mAttributeListModel.setCursor(nullptr);
     ui.systemInfoScrollWidget->blockSignals(true);
     ui.systemInfoScrollWidget->clear();
 
     for (int i = 0; i < mSystemInfoListModel->rowCount(); ++i) {
         QModelIndex index = mSystemInfoListModel->index(i);
+        const QString title = index.data().toString();
+        const bool compact = isCamera(title) || title == "features";
+        const QJsonObject data = compact ? attributes(index) : QJsonObject();
         InfoWidget *infoWidget = new InfoWidget(
-            index.data(Qt::DisplayRole).toString(),
+            isCamera(title) ? cameraTitle(data.value("type").toString()) : title,
             qvariant_cast<QIcon>(index.data(Qt::DecorationRole)),
             index.data(Kishonti::MajorRole).toString(),
             index.data(Kishonti::MinorRole).toString(),
@@ -135,14 +230,8 @@ void InfoPage::updateSystemInfo()
         assert(success);
         Q_UNUSED(success);
 
-        infoWidget->showOpenArrow(index.flags().testFlag(Qt::ItemIsEnabled));
-
-        if (!index.flags().testFlag(Qt::ItemIsEnabled) &&
-            !index.data(Kishonti::AttributesRole).toString().isEmpty())
-        {
-            infoWidget->setGadgets(mBenchmarkService->getSystemInfoAttributes(
-                    index.data(Kishonti::RowIdRole).toLongLong()));
-        }
+        localizeSummary(infoWidget);
+        infoWidget->showOpenArrow(index.flags().testFlag(Qt::ItemIsEnabled) || !data.isEmpty());
         ui.systemInfoScrollWidget->addWidget(infoWidget);
     }
 
@@ -154,12 +243,47 @@ void InfoPage::updateSystemInfo()
 void InfoPage::updateAttributes()
 {
     ui.systemInfoDetailsScrollWidget->clear();
+    if (!mInfoShown) return;
+    ui.detailTitleLabel->setText(mInfoShown->displayTitle());
+    const QModelIndex item = mInfoShown->modelIndex();
+    const QString title = item.data().toString();
+    const auto add = [this](const QString &key, const QString &value) {
+        auto *list = ui.systemInfoDetailsScrollWidget;
+        list->addWidget(InfoDetailWidget::createDetail(key, value, list));
+    };
+    if (isCamera(title)) {
+        const QJsonObject data = attributes(item);
+        const QString unknown = dict("DesktopUnknown");
+        add(dict("DesktopCameraName"), mInfoShown->majorText());
+        const QString type = data.value("type").toString();
+        add(dict("DesktopCameraType"), type.isEmpty() ? unknown :
+            (cameraTitle(type) == "DesktopCamera" ? type : dict(cameraTitle(type))));
+        const QString picture = resolution(data, "picture");
+        const QString video = resolution(data, "video");
+        add(dict("Camera_Picture"), picture.isEmpty() ? unknown : picture);
+        add(dict("Camera_Video"), video.isEmpty() ? unknown : video);
+        // WindowsDeviceInfoCollector never probes these flags. Its default false
+        // is not evidence of missing hardware support. Omit unprobed flags.
+        for (const QString &suffix : QStringList{"Autofocus", "Flash", "FaceDetection", "Hdr", "TouchFocus"}) {
+            const int flag = data.value("has" + suffix).toInt(-1);
+#ifdef Q_OS_WIN
+            if (flag != 1) continue;
+#endif
+            if (flag == 0 || flag == 1)
+                add(dict(suffix == "Hdr" ? QString("Camera_HDR") : "Camera_" + suffix),
+                    dict(flag ? "Supported" : "NotSupported"));
+        }
+        return;
+    }
     for (int i = 0; i < mAttributeListModel.rowCount(); ++i) {
-        QModelIndex index = mAttributeListModel.index(i);
-        InfoDetailWidget *detail = InfoDetailWidget::createDetail(
-                index.data(Qt::DisplayRole).toString(),
-                index.data(Kishonti::ValueRole).toString(),
-                ui.systemInfoDetailsScrollWidget);
-        ui.systemInfoDetailsScrollWidget->addWidget(detail);
+        const QModelIndex index = mAttributeListModel.index(i);
+        const QString key = index.data().toString();
+        const QVariant value = index.data(Kishonti::ValueRole);
+        if (title == "features") {
+            add(featureName(key), !value.isValid() ? dict("DesktopUnknown") :
+                dict(value.toBool() ? "Supported" : "NotSupported"));
+        } else {
+            add(key, value.toString());
+        }
     }
 }

@@ -6,14 +6,12 @@
 #ifndef INFOWIDGET_H
 #define INFOWIDGET_H
 
-#include "CursorListModel.h"
-
+#include <string>
+#include <QIcon>
 #include <QModelIndex>
 #include <QWidget>
 
 #include "ui_InfoWidget.h"
-
-typedef QMap<QString, QVariant> Gadgets;
 
 class InfoWidget : public QWidget
 {
@@ -29,7 +27,7 @@ public:
     void setMinorText(const QString &minor);
     QString minorText();
 
-    void setGadgets(const std::shared_ptr<Cursor>& cursor);
+    QString displayTitle() const { return ui.titleLabel->text(); }
     void showOpenArrow(bool show);
     bool isOpenArrowShown() const;
     void setPrefix(const std::string &prefix);
@@ -38,6 +36,7 @@ public slots:
     void localize();
 
 protected:
+    bool event(QEvent *event) override;
 	void mouseReleaseEvent(QMouseEvent *event);
 	void mousePressEvent(QMouseEvent *event);
 
@@ -46,12 +45,9 @@ signals:
 
 private slots:
     void click();
-    void updateGadgets();
 
 private:
 	Ui::InfoWidget ui;
-
-    CursorListModel m_model;
 
     QWidget *m_pressed;
     std::string m_prefix;
@@ -60,8 +56,6 @@ private:
     QString m_majorText;
     QString m_minorText;
 
-    QList<QLabel*> m_gadgetLabels;
-    QStringList m_gadgetText;
     QModelIndex m_modelIndex;
 };
 

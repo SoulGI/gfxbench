@@ -43,19 +43,19 @@ QLabel#verticalLine
 	background-color: #ddd;
 }
 
-QWidget#majorText {
+QLabel#majorLabel {
 	font-size: 14px;
 	color: #444;
 }
 
-QWidget#minorText {
+QLabel#minorLabel {
 	font-size: 12px;
-	color: #828282;
+	color: #626970;
 }
 
-QWidget#titleText {
+QLabel#titleLabel {
 	font-size: 16px;
-	color: #54abe7;
+	color: #285877;
 }
 
 QLabel#openArrowLabel
@@ -214,7 +214,7 @@ QLabel#openArrowLabel
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
-           <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0">
+           <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0">
             <property name="spacing">
              <number>4</number>
             </property>
@@ -242,39 +242,6 @@ QLabel#openArrowLabel
               <property name="text">
                <string>minor</string>
               </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QWidget" name="gadgetWidget" native="true">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>0</height>
-               </size>
-              </property>
-              <layout class="QVBoxLayout" name="verticalLayout_6">
-               <property name="spacing">
-                <number>0</number>
-               </property>
-               <property name="leftMargin">
-                <number>0</number>
-               </property>
-               <property name="topMargin">
-                <number>0</number>
-               </property>
-               <property name="rightMargin">
-                <number>0</number>
-               </property>
-               <property name="bottomMargin">
-                <number>0</number>
-               </property>
-              </layout>
              </widget>
             </item>
            </layout>

@@ -8,8 +8,8 @@
 #include "Dictionary.h"
 
 #include <QMouseEvent>
-#include <QDebug>
-#include <QIcon>
+#include <QEvent>
+#include <QLayout>
 
 
 InfoWidget::InfoWidget(const QString &title, const QIcon& icon, const QString &majorText, const QString &minorText, QWidget *parent)
@@ -23,41 +23,33 @@ InfoWidget::InfoWidget(const QString &title, const QIcon& icon, const QString &m
         ui.openArrowLabel->setStyleSheet(arrow);
     }
     ui.titleIcon->setPixmap(icon.pixmap(ui.titleIcon->size()));
-	minorText.isEmpty() ? ui.minorLabel->hide() : ui.minorLabel->show();
-    majorText.isEmpty() ? ui.majorLabel->hide() : ui.majorLabel->show();
-    if(majorText.isEmpty() && minorText.isEmpty())
-    {
-        ui.gadgetWidget->show();
-    }
-    else
-    {
-        ui.gadgetWidget->hide();
+    for (QLabel *label : {ui.titleLabel, ui.majorLabel, ui.minorLabel}) {
+        label->setTextFormat(Qt::PlainText);
+        label->setWordWrap(true);
     }
     ui.openArrowLabel->hide();
-    m_pressed = 0;
-
+    m_pressed = nullptr;
     localize();
-
-    QObject::connect(&m_model, &QAbstractListModel::dataChanged, this, &InfoWidget::updateGadgets);
-    QObject::connect(&m_model, &QAbstractListModel::modelReset, this, &InfoWidget::updateGadgets);
 }
 
 void InfoWidget::localize()
 {
-    ui.titleLabel->setText(QtUI::dict(m_title));
-    setMajorText(m_majorText);
-	setMinorText(m_minorText);
-    for(int i(0); i < m_gadgetText.count(); i++)
-    {
-        m_gadgetLabels[i]->setText(QtUI::dict(m_gadgetText[i]));
+    QString title = QtUI::dict(m_title);
+    if (m_title == "os") {
+        title = QtUI::dict("DesktopOS");
+    } else if (m_title.endsWith(" device")) {
+        title = QtUI::dict("DesktopDevice").arg(m_title.left(m_title.size() - 7));
     }
+    ui.titleLabel->setText(title);
+    setMajorText(m_majorText);
+    setMinorText(m_minorText);
 }
 
 void InfoWidget::setMajorText(const QString &major)
 {
     m_majorText = major;
-    QString translated = QtUI::dict(m_majorText);
-    ui.majorLabel->setText(translated);
+    ui.majorLabel->setText(major == "Unknown" ? QtUI::dict("DesktopUnknown") : major);
+    ui.majorLabel->setVisible(!major.isEmpty());
 }
 
 QString InfoWidget::majorText()
@@ -68,18 +60,13 @@ QString InfoWidget::majorText()
 void InfoWidget::setMinorText(const QString &minor)
 {
     m_minorText = minor;
-    QString translated = QtUI::dict(m_minorText);
-    ui.minorLabel->setText(translated);
+    ui.minorLabel->setText(minor == "Unknown" ? QtUI::dict("DesktopUnknown") : minor);
+    ui.minorLabel->setVisible(!minor.isEmpty());
 }
 
 QString InfoWidget::minorText()
 {
     return m_minorText;
-}
-
-void InfoWidget::setGadgets(const std::shared_ptr<Cursor>& cursor)
-{
-    m_model.setCursor(cursor);
 }
 
 void InfoWidget::showOpenArrow(bool show)
@@ -110,6 +97,18 @@ void InfoWidget::click()
     }
 }
 
+bool InfoWidget::event(QEvent *event)
+{
+    const bool handled = QWidget::event(event);
+    // A scroll area's vertical layout can otherwise compress wrapped labels
+    // back to the single-row minimum when a detail panel opens.
+    if ((event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest) && layout()) {
+        const int required = qMax(61, layout()->totalHeightForWidth(width()));
+        if (minimumHeight() != required) setMinimumHeight(required);
+    }
+    return handled;
+}
+
 void InfoWidget::mousePressEvent(QMouseEvent *event)
 {
 	if(event->button() == Qt::LeftButton)
@@ -136,66 +135,5 @@ void InfoWidget::mouseReleaseEvent(QMouseEvent *event)
             this->click();
         }
         m_pressed = 0;
-    }
-}
-
-void InfoWidget::updateGadgets()
-{
-    int maxColumn = 4;
-    if (m_model.rowCount() > 0)
-    {
-        ui.gadgetWidget->show();
-    }
-    int currColCount = 0;
-    int widgetCount = 0;
-    QHBoxLayout* layout = 0;
-    QVBoxLayout *vLayout = (QVBoxLayout*)ui.gadgetWidget->layout();
-
-    for (int i = 0; i < m_model.rowCount(); ++i)
-    {
-        QModelIndex modelIndex = m_model.index(i);
-        if (!layout)
-        {
-            layout = new QHBoxLayout();
-            vLayout->insertLayout(0, layout);
-            layout->setSpacing(5);
-        }
-        QLabel *keyLabel = new QLabel(QtUI::dict(modelIndex.data(Qt::DisplayRole).toString()) + ":", ui.gadgetWidget);
-        m_gadgetLabels.append(keyLabel);
-        m_gadgetText.append(modelIndex.data(Qt::DisplayRole).toString());
-        keyLabel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
-        keyLabel->setStyleSheet("QLabel { color : #444; }");
-        layout->addWidget(keyLabel);
-        QVariant val = modelIndex.data(Kishonti::ValueRole);
-        QLabel* valueLabel = new QLabel(ui.gadgetWidget);
-        valueLabel->setMinimumSize(14, 14);
-        valueLabel->setMaximumSize(14, 14);
-        valueLabel->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
-        valueLabel->setAlignment(Qt::AlignCenter);
-
-        QString ss;
-        if (val.toBool())
-        {
-            ss = QString("QLabel { border-image: url(:/%1) 0 0 0 0 stretch stretch; }").arg("support.png");
-        }
-        else
-        {
-            ss = QString("QLabel { border-image: url(:/%1) 0 0 0 0 stretch stretch; }").arg("notsupport.png");
-        }
-        valueLabel->setStyleSheet(ss);
-
-        layout->addWidget(valueLabel);
-        widgetCount++;
-        currColCount++;
-
-        if (widgetCount == m_model.rowCount() || currColCount == maxColumn)
-        {
-            layout->addSpacerItem(new QSpacerItem(20, 20, QSizePolicy::Expanding, QSizePolicy::Preferred));
-            if (currColCount == maxColumn)
-            {
-                currColCount = 0;
-                layout = 0;
-            }
-        }
     }
 }
